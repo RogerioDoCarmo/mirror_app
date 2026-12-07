@@ -195,7 +195,7 @@ describe('useExpoFileHintStore', () => {
       rerender({});
       rerender({});
 
-      expect(mockFile.mock.calls.length).toBe(readsAfterMount);
+      expect(mockFile.mock.calls).toHaveLength(readsAfterMount);
       expect(readsAfterMount).toBe(2);
     });
   });
