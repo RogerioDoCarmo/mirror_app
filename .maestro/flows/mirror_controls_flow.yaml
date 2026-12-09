@@ -33,7 +33,7 @@ appId: com.rogeriodocarmo.miroji
 
 - takeScreenshot: zoom-hint-shown
 
-# The flip hint ("tap to see yourself as others do") waits for the zoom hint to
+# The flip hint ("swipe to see yourself as others do") waits for the zoom hint to
 # go away, so it turns up about five seconds later and is also on screen for
 # only a few.  It is matched by testID for the same reason as the zoom hint.
 # That the two never share the screen is covered by the MirrorScreen integration
@@ -129,6 +129,25 @@ appId: com.rogeriodocarmo.miroji
 # And back again.
 - tapOn:
     id: 'mirror-toggle-button'
+
+# A one-finger swipe across the preview flips it too, in either direction, and
+# leaves the camera mounted.  It starts and ends clear of the floating controls
+# in the bottom-left corner.  Which way the view ends up is not asserted: the
+# mirror toggle's label is localised and the flip is a visual transform, so what
+# this proves is that the gesture is handled and the preview survives it.
+- swipe:
+    start: 85%, 40%
+    end: 15%, 40%
+
+- assertVisible:
+    text: 'camera-view'
+
+- swipe:
+    start: 15%, 40%
+    end: 85%, 40%
+
+- assertVisible:
+    text: 'camera-view'
 
 # Back to the front camera: the flashlight goes away with the back camera.
 - tapOn:

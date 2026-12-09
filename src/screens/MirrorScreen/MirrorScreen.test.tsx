@@ -569,7 +569,7 @@ describe('MirrorScreen', () => {
       render(<MirrorScreen />, { wrapper });
 
       expect(screen.getByTestId('flip-hint')).toBeTruthy();
-      expect(screen.getByText('Tap to see yourself as others do')).toBeTruthy();
+      expect(screen.getByText('Swipe to see yourself as others do')).toBeTruthy();
       // The same glyph as the button it points to, so people can tell which one it means.
       expect(
         within(screen.getByTestId('flip-hint')).getByText('swap-horizontal', {
@@ -593,7 +593,7 @@ describe('MirrorScreen', () => {
 
       render(<MirrorScreen />, { wrapper });
 
-      expect(screen.getByText('Toca para verte como te ven los demás')).toBeTruthy();
+      expect(screen.getByText('Desliza para verte como te ven los demás')).toBeTruthy();
     });
 
     it('is not part of the pinch area, so it cannot get in the way of a pinch', () => {

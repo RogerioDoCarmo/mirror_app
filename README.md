@@ -61,7 +61,7 @@ The app's functionality is intentionally simple. The focus of this project is **
   <a href="https://youtu.be/x4I-w_m2X3Y"><img src="https://img.youtube.com/vi/x4I-w_m2X3Y/hqdefault.jpg" width="60%" alt="Miroji promo video: a fast, simple mirror for Android and iOS (YouTube)" /></a>
 </p>
 
-A 31-second silent promo: the live mirror, pinch to zoom, the flip view, privacy and languages. [Watch it on YouTube](https://youtu.be/x4I-w_m2X3Y). The video file is kept in [`store-assets/promo/`](store-assets/promo/); the pictures in it come from the edited store captures.
+A 31-second silent promo: the live mirror, pinch to zoom, the flip view (a swipe or a button), privacy and languages. [Watch it on YouTube](https://youtu.be/x4I-w_m2X3Y). The video file is kept in [`store-assets/promo/`](store-assets/promo/); the pictures in it come from the edited store captures.
 
 ---
 
@@ -210,11 +210,12 @@ src/
 │   ├── Button/               # reusable accessible pressable
 │   ├── FloatingIconButton/   # round vector-icon button (CameraFlipButton, MirrorToggleButton, TorchButton)
 │   ├── PermissionGate/       # loading / denied / blocked / granted permission states
-│   └── Hint/                 # one-time tip overlay ("pinch to zoom", "tap to see yourself as others do")
+│   └── Hint/                 # one-time tip overlay ("pinch to zoom", "swipe to see yourself as others do")
 ├── hooks/
 │   ├── useCamera/            # facade over the permission lifecycle + camera ref + facing, mirror and flashlight
 │   ├── useFlipHint/          # shows the flip hint once per device, after the zoom hint
 │   ├── usePinchZoom/         # two-finger pinch → zoom level
+│   ├── useSwipeFlip/         # one-finger sideways swipe → flips the mirror
 │   └── useZoomHint/          # shows the zoom hint once per device
 ├── screens/
 │   └── MirrorScreen/         # camera preview in mirror mode, with the floating controls
