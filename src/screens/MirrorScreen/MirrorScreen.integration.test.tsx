@@ -10,6 +10,7 @@ import { HintStoreProvider } from '@/application/providers/HintStoreProvider';
 import { LocaleProvider } from '@/application/providers/LocaleProvider';
 import type { TranslationKey } from '@/core/domain/translations';
 import { useCamera } from '@/hooks/useCamera';
+import type { SwipeResponderHandlers } from '@/hooks/useSwipeFlip';
 import { en } from '@/i18n/translations/en';
 import { MirrorScreen } from './MirrorScreen';
 
@@ -113,6 +114,27 @@ const pinch = (from: number, to: number) => {
     pinchHandlers.onResponderGrant(fingers(from));
     pinchHandlers.onResponderMove(fingers(to));
     pinchHandlers.onResponderRelease(fingers(to));
+  });
+};
+
+/** One finger at the given [x, y] point. */
+const finger = (x: number, y: number) =>
+  ({ nativeEvent: { touches: [{ pageX: x, pageY: y }] } }) as unknown as GestureResponderEvent;
+
+/**
+ * A one-finger drag across the preview: lands at `from`, moves to `to`, lifts.
+ * Calls the screen's responder props directly, as the pinch helper does, because
+ * `fireEvent` would first ask `onStartShouldSetResponder` for a claim with no event.
+ */
+const swipe = (from: [number, number], to: [number, number]) => {
+  const area = screen.getByTestId('swipe-flip-area') as unknown as {
+    props: SwipeResponderHandlers;
+  };
+  const handlers = area.props;
+  act(() => {
+    handlers.onResponderGrant(finger(...from));
+    handlers.onResponderMove(finger(...to));
+    handlers.onResponderRelease(finger(...to));
   });
 };
 
@@ -291,7 +313,7 @@ describe('MirrorScreen — controls end to end', () => {
 
       render(<MirrorScreen />, { wrapper });
 
-      expect(screen.getByText('Tap to see yourself as others do')).toBeTruthy();
+      expect(screen.getByText('Swipe to see yourself as others do')).toBeTruthy();
       expect(mockMarkFlipHintSeen).toHaveBeenCalledTimes(1);
       expect(mockMarkZoomHintSeen).not.toHaveBeenCalled();
     });
@@ -366,6 +388,16 @@ describe('MirrorScreen — controls end to end', () => {
       expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
     });
 
+    it('disappears when the user swipes, which flips the view', () => {
+      mockUseExpoFileHintStore.mockReturnValue(hintStore(true, false));
+      render(<MirrorScreen />, { wrapper });
+
+      swipe([60, 300], [260, 300]);
+
+      expect(screen.queryByTestId('flip-hint')).toBeNull();
+      expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+    });
+
     it('stays up when the user switches camera instead', () => {
       mockUseExpoFileHintStore.mockReturnValue(hintStore(true, false));
       render(<MirrorScreen />, { wrapper });
@@ -373,6 +405,55 @@ describe('MirrorScreen — controls end to end', () => {
       fireEvent.press(screen.getByTestId('camera-flip-button'));
 
       expect(screen.getByTestId('flip-hint')).toBeTruthy();
+    });
+  });
+
+  describe('swipe to flip', () => {
+    const renderScreen = () => render(<MirrorScreen />, { wrapper });
+
+    it('flips the view with a swipe in either direction, and back again', () => {
+      renderScreen();
+      swipe([60, 300], [260, 300]);
+      expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+      expect(screen.getByRole('button', { name: 'Show mirror view' })).toBeTruthy();
+
+      swipe([260, 300], [60, 300]);
+      expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
+    });
+
+    it('does the same as the mirror toggle button', () => {
+      renderScreen();
+      fireEvent.press(screen.getByTestId('mirror-toggle-button'));
+      expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+
+      swipe([60, 300], [260, 300]);
+
+      expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
+    });
+
+    it('ignores a short or a vertical drag', () => {
+      renderScreen();
+      swipe([100, 300], [130, 300]);
+      swipe([100, 100], [100, 500]);
+
+      expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
+    });
+
+    it('keeps the camera and the zoom as they were', () => {
+      renderScreen();
+      pinch(100, 160);
+
+      swipe([60, 300], [260, 300]);
+
+      expect(screen.getByTestId('camera-view')).toHaveProp('facing', 'front');
+      expect(screen.getByTestId('camera-view')).toHaveProp('zoom', expect.closeTo(0.3, 10));
+    });
+
+    it('does not flip when the user pinches', () => {
+      renderScreen();
+      pinch(100, 160);
+
+      expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
     });
   });
 });

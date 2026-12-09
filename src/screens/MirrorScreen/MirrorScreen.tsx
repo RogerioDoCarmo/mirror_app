@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocale } from '@/application/providers/LocaleProvider';
 import { useCamera } from '@/hooks/useCamera';
 import { useFlipHint } from '@/hooks/useFlipHint';
+import { useSwipeFlip } from '@/hooks/useSwipeFlip';
 import { useZoomHint } from '@/hooks/useZoomHint';
 import { CameraFlipButton } from '@/components/CameraFlipButton';
 import { Hint } from '@/components/Hint';
@@ -27,10 +28,10 @@ const CONTROLS_BOTTOM_MARGIN = 48;
  * Root screen of Miroji.
  *
  * Starts on the front-facing camera in mirror mode so the user sees a real-time
- * reflection of themselves. A two-finger pinch zooms the preview, and the
- * button that shows the view other people have of them is easy to miss; each is
- * announced to new users by a brief one-time hint, the zoom hint first and the
- * flip hint right after it. Floating buttons in the bottom-left corner
+ * reflection of themselves. A two-finger pinch zooms the preview, and a
+ * sideways swipe (or the button) shows the view other people have of them; each
+ * is announced to new users by a brief one-time hint, the zoom hint first and
+ * the flip hint right after it. Floating buttons in the bottom-left corner
  * switch between the front and back camera, between the mirror view and the
  * view other people have of the user, and (on the back camera) turn the
  * flashlight on and off.
@@ -64,6 +65,12 @@ export function MirrorScreen() {
     cameraShown,
     zoomHintVisible,
   );
+  // The button and the swipe do the same thing; either way the hint has done its job.
+  const flipMirror = () => {
+    dismissFlipHint();
+    toggleMirrored();
+  };
+  const swipeHandlers = useSwipeFlip(flipMirror);
 
   return (
     <PermissionGate
@@ -93,8 +100,11 @@ export function MirrorScreen() {
         collapsable={false}
       >
         {/*
-         * Responder wrapper for the pinch-to-zoom gesture.  collapsable={false}
-         * keeps it in the native hierarchy so touches reach it on Fabric.
+         * Responder wrappers: the outer View turns a one-finger sideways swipe
+         * into the mirror flip, the inner one a two-finger pinch into zoom.  A
+         * second finger landing hands the gesture from the swipe to the pinch.
+         * collapsable={false} keeps both in the native hierarchy so touches
+         * reach them on Fabric.
          * accessible={true} on the CameraView below is required in addition to
          * accessibilityLabel so that React Native Fabric sets
          * importantForAccessibility="yes" on Android and
@@ -104,24 +114,26 @@ export function MirrorScreen() {
          * element.  CameraView has no interactive React children, so grouping
          * it as a single accessible unit is safe.
          */}
-        <View
-          style={[styles.camera, previewFlipped && styles.flipped]}
-          testID="pinch-zoom-area"
-          collapsable={false}
-          {...pinchHandlers}
-        >
-          <CameraView
-            ref={cameraRef}
-            style={styles.camera}
-            facing={facing}
-            zoom={zoom}
-            mirror={nativeMirror}
-            enableTorch={torchOn}
-            onCameraReady={onCameraReady}
-            testID="camera-view"
-            accessibilityLabel="camera-view"
-            accessible={true}
-          />
+        <View style={styles.camera} testID="swipe-flip-area" collapsable={false} {...swipeHandlers}>
+          <View
+            style={[styles.camera, previewFlipped && styles.flipped]}
+            testID="pinch-zoom-area"
+            collapsable={false}
+            {...pinchHandlers}
+          >
+            <CameraView
+              ref={cameraRef}
+              style={styles.camera}
+              facing={facing}
+              zoom={zoom}
+              mirror={nativeMirror}
+              enableTorch={torchOn}
+              onCameraReady={onCameraReady}
+              testID="camera-view"
+              accessibilityLabel="camera-view"
+              accessible={true}
+            />
+          </View>
         </View>
         {/* One-time overlays for new users; they ignore touches so a pinch passes through. */}
         {zoomHintVisible && (
@@ -158,10 +170,7 @@ export function MirrorScreen() {
           <MirrorToggleButton
             label={t(showMirrored ? 'camera.showAsOthersSeeYou' : 'camera.showMirrorView')}
             selected={!showMirrored}
-            onPress={() => {
-              dismissFlipHint();
-              toggleMirrored();
-            }}
+            onPress={flipMirror}
           />
           <CameraFlipButton label={t('camera.switchCamera')} onPress={toggleFacing} />
         </View>

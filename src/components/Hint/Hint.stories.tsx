@@ -30,7 +30,7 @@ export const Zoom: Story = {};
 /** The tip that points new users to the button showing the view other people have of them. */
 export const Flip: Story = {
   args: {
-    label: 'Tap to see yourself as others do',
+    label: 'Swipe to see yourself as others do',
     icon: 'swap-horizontal',
     testID: 'flip-hint',
   },
