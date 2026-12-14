@@ -19,6 +19,7 @@
     "low": 60,
     "break": 60
   },
+  "ignorePatterns": ["*.apk", "*.aab", "*.ipa"],
   "timeoutMS": 60000,
   "concurrency": 2
 }
