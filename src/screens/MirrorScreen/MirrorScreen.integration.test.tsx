@@ -10,6 +10,7 @@ import { HintStoreProvider } from '@/application/providers/HintStoreProvider';
 import { LocaleProvider } from '@/application/providers/LocaleProvider';
 import type { TranslationKey } from '@/core/domain/translations';
 import { useCamera } from '@/hooks/useCamera';
+import type { PinchResponderHandlers } from '@/hooks/usePinchZoom';
 import type { SwipeResponderHandlers } from '@/hooks/useSwipeFlip';
 import { en } from '@/i18n/translations/en';
 import { MirrorScreen } from './MirrorScreen';
@@ -138,6 +139,13 @@ const swipe = (from: [number, number], to: [number, number]) => {
   });
 };
 
+/** The part of a rendered element the negotiation test walks: its parent, kind and props. */
+type TestNode = {
+  readonly parent: TestNode | null;
+  readonly type: unknown;
+  readonly props: Record<string, unknown>;
+};
+
 const FLIPPED = { transform: [{ scaleX: -1 }] };
 
 describe('MirrorScreen — controls end to end', () => {
@@ -217,6 +225,35 @@ describe('MirrorScreen — controls end to end', () => {
     pinch(100, 160);
 
     expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+    expect(screen.getByTestId('camera-view')).toHaveProp('zoom', expect.closeTo(0.3, 10));
+  });
+
+  it('hands a swipe over to the pinch when a second finger lands, as React Native negotiates it', () => {
+    render(<MirrorScreen />, { wrapper });
+    // React Native offers a new finger only to the ANCESTORS of the view that
+    // holds the gesture, never to its descendants. A finger is down, so the swipe
+    // view holds it: the pinch can only win if it is one of that view's parents.
+    const holder = screen.getByTestId('swipe-flip-area') as unknown as TestNode;
+    const parents: TestNode[] = [];
+    for (let node = holder.parent; node; node = node.parent) {
+      if (typeof node.type === 'string') {
+        parents.push(node);
+      }
+    }
+
+    const claimants = parents.filter((node) =>
+      (node.props as Partial<PinchResponderHandlers>).onStartShouldSetResponder?.(fingers(100)),
+    );
+
+    expect(claimants.map((node) => node.props.testID)).toEqual(['pinch-zoom-area']);
+    const swipeHandlers = holder.props as unknown as SwipeResponderHandlers;
+    expect(swipeHandlers.onResponderTerminationRequest(fingers(100))).toBe(true);
+    // The pinch that took over then zooms the preview.
+    const pinchHandlers = claimants[0]!.props as unknown as PinchResponderHandlers;
+    act(() => {
+      pinchHandlers.onResponderGrant(fingers(100));
+      pinchHandlers.onResponderMove(fingers(160));
+    });
     expect(screen.getByTestId('camera-view')).toHaveProp('zoom', expect.closeTo(0.3, 10));
   });
 
