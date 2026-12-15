@@ -57,6 +57,14 @@ updates:
       # only the major; upgrade deliberately when migrating those tests.
       - dependency-name: '@testing-library/react-native'
         update-types: ['version-update:semver-major']
+      # Hold Storybook on the 10.x line. The 11 major moves @storybook/*, storybook
+      # and the on-device addons as one family, so it should not ride along in
+      # the grouped PR. Block only the major so 10.x minors/patches still flow;
+      # bump the whole family in one deliberate PR.
+      - dependency-name: '@storybook/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'storybook'
+        update-types: ['version-update:semver-major']
     # Collapse the remaining (dev-tooling) updates into a single PR to cut noise.
     groups:
       npm-dev-dependencies:
