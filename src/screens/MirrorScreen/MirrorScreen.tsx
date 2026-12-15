@@ -100,9 +100,13 @@ export function MirrorScreen() {
         collapsable={false}
       >
         {/*
-         * Responder wrappers: the outer View turns a one-finger sideways swipe
-         * into the mirror flip, the inner one a two-finger pinch into zoom.  A
-         * second finger landing hands the gesture from the swipe to the pinch.
+         * Responder wrappers: the inner View turns a one-finger sideways swipe
+         * into the mirror flip, the outer one a two-finger pinch into zoom.  The
+         * pinch MUST be the outer one: when a view already holds a gesture, React
+         * Native offers a newly landed finger only to that view's ancestors,
+         * never to its descendants.  With the pinch inside the swipe it was never
+         * asked, and zoom stopped working.  As the parent, it takes the gesture
+         * over from the swipe when the second finger lands.
          * collapsable={false} keeps both in the native hierarchy so touches
          * reach them on Fabric.
          * accessible={true} on the CameraView below is required in addition to
@@ -114,12 +118,17 @@ export function MirrorScreen() {
          * element.  CameraView has no interactive React children, so grouping
          * it as a single accessible unit is safe.
          */}
-        <View style={styles.camera} testID="swipe-flip-area" collapsable={false} {...swipeHandlers}>
+        <View
+          style={[styles.camera, previewFlipped && styles.flipped]}
+          testID="pinch-zoom-area"
+          collapsable={false}
+          {...pinchHandlers}
+        >
           <View
-            style={[styles.camera, previewFlipped && styles.flipped]}
-            testID="pinch-zoom-area"
+            style={styles.camera}
+            testID="swipe-flip-area"
             collapsable={false}
-            {...pinchHandlers}
+            {...swipeHandlers}
           >
             <CameraView
               ref={cameraRef}
