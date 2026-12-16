@@ -31,10 +31,12 @@ function firstTouch(event: GestureResponderEvent): Point | undefined {
  * Turns a one-finger sideways swipe into a call to `onFlip`.
  *
  * Built on React Native's responder system, like `usePinchZoom`, so it needs no
- * gesture library. Spread the handlers on a `View` that wraps the pinch area:
- * the swipe claims a single finger, and when a second finger lands the pinch
- * inside takes the gesture over, because {@link SwipeResponderHandlers} always
- * agrees to give it up. A gesture that ever had two fingers never flips.
+ * gesture library. Spread the handlers on a `View` that sits INSIDE the pinch
+ * area: the swipe claims a single finger, and when a second finger lands the
+ * pinch around it takes the gesture over, because {@link SwipeResponderHandlers}
+ * always agrees to give it up. The pinch must be the parent: React Native offers
+ * a new finger only to the ancestors of the view holding the gesture, never to
+ * its descendants. A gesture that ever had two fingers never flips.
  *
  * @param onFlip - Called once for each completed swipe, however it is directed.
  * @returns Responder handlers to spread on the swipeable `View`.
