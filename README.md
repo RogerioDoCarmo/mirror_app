@@ -199,21 +199,22 @@ mapping anchored to real files, and an honest account of the trade-offs.
 src/
 ├── core/                     # ← inward-most: no library imports
 │   ├── domain/               #   pure types (PermissionState, TranslationKey, SupportedLocale)
-│   └── ports/                #   interfaces the app depends on (ICameraPermissionPort, ILocalePort, IHintStorePort, IMirrorStorePort)
+│   └── ports/                #   interfaces the app depends on (ICameraPermissionPort, ILocalePort, IHintStorePort, IViewStorePort)
 ├── adapters/                 # the ONLY importers of expo-* libraries
 │   ├── expo-camera/          #   ExpoCameraPermissionAdapter implements ICameraPermissionPort
-│   ├── expo-file-system/     #   hint and mirror stores (IHintStorePort, IMirrorStorePort)
+│   ├── expo-file-system/     #   hint and mirror stores (IHintStorePort, IViewStorePort)
 │   └── expo-localization/    #   ExpoLocalizationAdapter implements ILocalePort
 ├── application/
-│   └── providers/            # dependency injection via React Context (CameraProvider, LocaleProvider, HintStoreProvider, MirrorStoreProvider)
+│   └── providers/            # dependency injection via React Context (CameraProvider, LocaleProvider, HintStoreProvider, ViewStoreProvider)
 ├── components/
 │   ├── Button/               # reusable accessible pressable
-│   ├── FloatingIconButton/   # round vector-icon button (CameraFlipButton, MirrorToggleButton, TorchButton)
+│   ├── FloatingIconButton/   # round vector-icon button (CameraFlip, MirrorToggle, Torch, HideControls)
 │   ├── PermissionGate/       # loading / denied / blocked / granted permission states
 │   └── Hint/                 # one-time tip overlay ("pinch to zoom", "swipe to see yourself as others do")
 ├── hooks/
 │   ├── useCamera/            # facade over the permission lifecycle + camera ref + facing, mirror and flashlight
 │   ├── useFlipHint/          # shows the flip hint once per device, after the zoom hint
+│   ├── useHiddenControls/    # hides the buttons and says how to get them back
 │   ├── usePinchZoom/         # two-finger pinch → zoom level
 │   ├── useSwipeFlip/         # one-finger sideways swipe → flips the mirror
 │   └── useZoomHint/          # shows the zoom hint once per device

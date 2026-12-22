@@ -4,7 +4,7 @@ import type { CameraFacing } from '@/core/domain/camera';
 import type { PermissionState } from '@/core/domain/permission';
 import type { ICameraPermissionPort } from '@/core/ports/CameraPermissionPort';
 import { useCameraPermission } from '@/application/providers/CameraProvider';
-import { useMirrorStore } from '@/application/providers/MirrorStoreProvider';
+import { useViewStore } from '@/application/providers/ViewStoreProvider';
 import { usePinchZoom } from '@/hooks/usePinchZoom';
 import type { UsePinchZoomReturn } from '@/hooks/usePinchZoom';
 import { isNaturallyMirrored } from './mirror';
@@ -71,7 +71,7 @@ export type UseCameraReturn = {
  * also resets the zoom, since a zoom level chosen for one lens means nothing
  * for the other, and turns the flashlight off, so it is never left lit behind
  * the user's back. The mirror choice is remembered per camera by the mirror
- * store ({@link useMirrorStore}).
+ * store ({@link useViewStore}).
  * The pinch-to-zoom state is delegated to {@link usePinchZoom}.
  */
 export function useCamera(): UseCameraReturn {
@@ -79,7 +79,7 @@ export function useCamera(): UseCameraReturn {
   const cameraRef = useRef<CameraView | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [facing, setFacing] = useState<CameraFacing>('front');
-  const { flipped, toggleFlipped } = useMirrorStore();
+  const { flipped, toggleFlipped } = useViewStore();
   const [torchOn, setTorchOn] = useState(false);
   const { zoom, pinchHandlers, resetZoom } = usePinchZoom();
 

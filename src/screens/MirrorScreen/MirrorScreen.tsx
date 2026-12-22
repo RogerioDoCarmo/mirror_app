@@ -1,13 +1,15 @@
 import React from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { CameraView } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocale } from '@/application/providers/LocaleProvider';
 import { useCamera } from '@/hooks/useCamera';
 import { useFlipHint } from '@/hooks/useFlipHint';
+import { useHiddenControls } from '@/hooks/useHiddenControls';
 import { useSwipeFlip } from '@/hooks/useSwipeFlip';
 import { useZoomHint } from '@/hooks/useZoomHint';
 import { CameraFlipButton } from '@/components/CameraFlipButton';
+import { HideControlsButton } from '@/components/HideControlsButton';
 import { Hint } from '@/components/Hint';
 import { MirrorToggleButton } from '@/components/MirrorToggleButton';
 import { PermissionGate } from '@/components/PermissionGate';
@@ -34,7 +36,8 @@ const CONTROLS_BOTTOM_MARGIN = 48;
  * the flip hint right after it. Floating buttons in the bottom-left corner
  * switch between the front and back camera, between the mirror view and the
  * view other people have of the user, and (on the back camera) turn the
- * flashlight on and off.
+ * flashlight on and off. An eye button in the top-right corner hides all the
+ * buttons, itself included, until the user taps the screen.
  * Camera permission is handled by {@link PermissionGate}: the camera view is
  * only mounted once access has been granted.
  */
@@ -60,17 +63,28 @@ export function MirrorScreen() {
   const insets = useSafeAreaInsets();
   const cameraShown = permission?.granted === true;
   const zoomHintVisible = useZoomHint(cameraShown, zoom);
-  // Waits for the zoom hint to finish, so the two never share the screen.
+  const {
+    hidden: controlsHidden,
+    hide: hideControls,
+    show: showControls,
+    hintVisible: restoreHintVisible,
+  } = useHiddenControls(cameraShown);
+  // Waits for the zoom hint to finish, so the two never share the screen, and
+  // for the buttons to be there, since it is about one of them.
   const { visible: flipHintVisible, dismiss: dismissFlipHint } = useFlipHint(
     cameraShown,
-    zoomHintVisible,
+    zoomHintVisible || controlsHidden,
   );
   // The button and the swipe do the same thing; either way the hint has done its job.
   const flipMirror = () => {
     dismissFlipHint();
     toggleMirrored();
   };
-  const swipeHandlers = useSwipeFlip(flipMirror);
+  const swipeHandlers = useSwipeFlip(flipMirror, controlsHidden ? showControls : undefined);
+  const topRight = {
+    top: CONTROLS_SIDE_MARGIN + insets.top,
+    right: CONTROLS_SIDE_MARGIN + insets.right,
+  };
 
   return (
     <PermissionGate
@@ -145,44 +159,68 @@ export function MirrorScreen() {
           </View>
         </View>
         {/* One-time overlays for new users; they ignore touches so a pinch passes through. */}
-        {zoomHintVisible && (
+        {zoomHintVisible && !controlsHidden && (
           <Hint testID="zoom-hint" icon="expand-outline" label={t('camera.zoomHint')} />
         )}
         {flipHintVisible && (
           <Hint testID="flip-hint" icon="swap-horizontal" label={t('camera.flipHint')} />
         )}
-        {/*
-         * Rendered after the camera so the controls float above the preview.
-         * The inset is added to the margin so they clear the home indicator and
-         * rounded corners on edge-to-edge screens.  They sit bottom-left, where
-         * a thumb rests when holding the phone: the camera switch lowest, the
-         * mirror toggle above it and, on the back camera only, the flashlight
-         * at the top.
-         */}
-        <View
-          testID="camera-controls"
-          style={[
-            styles.controls,
-            {
-              left: CONTROLS_SIDE_MARGIN + insets.left,
-              bottom: CONTROLS_BOTTOM_MARGIN + insets.bottom,
-            },
-          ]}
-        >
-          {canUseTorch && (
-            <TorchButton
-              label={t(torchOn ? 'camera.turnTorchOff' : 'camera.turnTorchOn')}
-              on={torchOn}
-              onPress={toggleTorch}
-            />
-          )}
-          <MirrorToggleButton
-            label={t(showMirrored ? 'camera.showAsOthersSeeYou' : 'camera.showMirrorView')}
-            selected={!showMirrored}
-            onPress={flipMirror}
+        {restoreHintVisible && (
+          <Hint
+            testID="restore-hint"
+            icon="hand-left-outline"
+            label={t('camera.showControlsHint')}
           />
-          <CameraFlipButton label={t('camera.switchCamera')} onPress={toggleFacing} />
-        </View>
+        )}
+        {controlsHidden ? (
+          // Sighted users tap anywhere (see useSwipeFlip). A screen reader cannot
+          // find "anywhere", so an unseen button waits where the eye was.
+          <Pressable
+            testID="show-controls-button"
+            style={[styles.showControls, topRight]}
+            onPress={showControls}
+            accessibilityRole="button"
+            accessibilityLabel={t('camera.showControls')}
+          />
+        ) : (
+          <>
+            {/*
+             * Rendered after the camera so the controls float above the preview.
+             * The inset is added to the margin so they clear the home indicator and
+             * rounded corners on edge-to-edge screens.  They sit bottom-left, where
+             * a thumb rests when holding the phone: the camera switch lowest, the
+             * mirror toggle above it and, on the back camera only, the flashlight
+             * at the top.
+             */}
+            <View
+              testID="camera-controls"
+              style={[
+                styles.controls,
+                {
+                  left: CONTROLS_SIDE_MARGIN + insets.left,
+                  bottom: CONTROLS_BOTTOM_MARGIN + insets.bottom,
+                },
+              ]}
+            >
+              {canUseTorch && (
+                <TorchButton
+                  label={t(torchOn ? 'camera.turnTorchOff' : 'camera.turnTorchOn')}
+                  on={torchOn}
+                  onPress={toggleTorch}
+                />
+              )}
+              <MirrorToggleButton
+                label={t(showMirrored ? 'camera.showAsOthersSeeYou' : 'camera.showMirrorView')}
+                selected={!showMirrored}
+                onPress={flipMirror}
+              />
+              <CameraFlipButton label={t('camera.switchCamera')} onPress={toggleFacing} />
+            </View>
+            <View testID="hide-controls-corner" style={[styles.eye, topRight]}>
+              <HideControlsButton label={t('camera.hideControls')} onPress={hideControls} />
+            </View>
+          </>
+        )}
       </View>
     </PermissionGate>
   );
@@ -194,4 +232,7 @@ const styles = StyleSheet.create({
   // Flips the preview horizontally; pinch distances are unaffected by the mirror image.
   flipped: { transform: [{ scaleX: -1 }] },
   controls: { position: 'absolute', gap: 12 },
+  eye: { position: 'absolute' },
+  // The size of the eye button, so the unseen one is as easy to reach.
+  showControls: { position: 'absolute', width: 48, height: 48 },
 });

@@ -22,3 +22,14 @@ export function isFlipSwipe(dx: number, dy: number): boolean {
   const across = Math.abs(dx);
   return across >= SWIPE_MIN_DISTANCE && across > SWIPE_HORIZONTAL_RATIO * Math.abs(dy);
 }
+
+/** How far (points) a finger may wander and still count as having tapped. */
+export const TAP_SLOP = 10;
+
+/**
+ * Whether a finger that ended `dx`, `dy` points from where it landed tapped,
+ * rather than dragged.
+ */
+export function isTap(dx: number, dy: number): boolean {
+  return Math.abs(dx) <= TAP_SLOP && Math.abs(dy) <= TAP_SLOP;
+}

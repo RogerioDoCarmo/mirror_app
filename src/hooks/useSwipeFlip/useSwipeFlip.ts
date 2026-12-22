@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { GestureResponderEvent, ViewProps } from 'react-native';
-import { isFlipSwipe } from './swipe';
+import { isFlipSwipe, isTap } from './swipe';
 
 /** Responder props to spread on the `View` that should react to the swipe. */
 export type SwipeResponderHandlers = {
@@ -38,15 +38,22 @@ function firstTouch(event: GestureResponderEvent): Point | undefined {
  * a new finger only to the ancestors of the view holding the gesture, never to
  * its descendants. A gesture that ever had two fingers never flips.
  *
+ * The same handlers report a one-finger tap, because they are the ones holding
+ * the finger: a separate touchable on the preview would have to hand the gesture
+ * back and forth with the swipe.
+ *
  * @param onFlip - Called once for each completed swipe, however it is directed.
+ * @param onTap - Called when a single finger lands and lifts about where it was.
  * @returns Responder handlers to spread on the swipeable `View`.
  */
-export function useSwipeFlip(onFlip: () => void): SwipeResponderHandlers {
+export function useSwipeFlip(onFlip: () => void, onTap?: () => void): SwipeResponderHandlers {
   // Read at release time, so a new callback each render does not rebuild the handlers.
   const onFlipRef = useRef(onFlip);
+  const onTapRef = useRef(onTap);
   useEffect(() => {
     onFlipRef.current = onFlip;
-  }, [onFlip]);
+    onTapRef.current = onTap;
+  }, [onFlip, onTap]);
   const trackRef = useRef<Track | null>(null);
 
   // Stryker disable ArrayDeclaration -- equivalent mutant: the handlers only touch refs, which never change, so [] and [dep] behave identically
@@ -77,8 +84,15 @@ export function useSwipeFlip(onFlip: () => void): SwipeResponderHandlers {
       onResponderRelease: () => {
         const track = trackRef.current;
         forget();
-        if (track && isFlipSwipe(track.last.x - track.start.x, track.last.y - track.start.y)) {
+        if (!track) {
+          return;
+        }
+        const dx = track.last.x - track.start.x;
+        const dy = track.last.y - track.start.y;
+        if (isFlipSwipe(dx, dy)) {
           onFlipRef.current();
+        } else if (isTap(dx, dy)) {
+          onTapRef.current?.();
         }
       },
       onResponderTerminate: forget,
