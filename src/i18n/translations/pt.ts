@@ -13,7 +13,7 @@ export const pt: TranslationMap = {
   'camera.turnTorchOff': 'Desligar a lanterna',
   'camera.hideControls': 'Ocultar botões',
   'camera.showControls': 'Mostrar botões',
-  'camera.showControlsHint': 'Toque para mostrar os botões',
+  'camera.showControlsHint': 'Toque para ver botões',
   'camera.zoomHint': 'Pince para ampliar',
   'camera.flipHint': 'Deslize para se ver como os outros veem',
 };

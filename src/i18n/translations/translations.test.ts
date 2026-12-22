@@ -52,10 +52,10 @@ describe('flashlight and zoom hint translations', () => {
   });
 
   it.each([
-    ['en', 'Hide buttons', 'Show buttons', 'Tap to show the buttons'],
-    ['pt', 'Ocultar botões', 'Mostrar botões', 'Toque para mostrar os botões'],
-    ['es', 'Ocultar botones', 'Mostrar botones', 'Toca para mostrar los botones'],
-    ['ja', 'ボタンを隠す', 'ボタンを表示', 'タップしてボタンを表示'],
+    ['en', 'Hide buttons', 'Show buttons', 'Tap for buttons'],
+    ['pt', 'Ocultar botões', 'Mostrar botões', 'Toque para ver botões'],
+    ['es', 'Ocultar botones', 'Mostrar botones', 'Toca para ver botones'],
+    ['ja', 'ボタンを隠す', 'ボタンを表示', 'タップでボタン表示'],
   ] as const)(
     '%s names the buttons that hide and show the controls',
     (locale, hide, show, hint) => {

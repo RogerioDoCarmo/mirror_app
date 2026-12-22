@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useViewStore } from '@/application/providers/ViewStoreProvider';
 
-/** How long (ms) "Tap to show the buttons" stays on screen. */
+/** How long (ms) "Tap for buttons" stays on screen. */
 export const RESTORE_HINT_DURATION_MS = 5000;
 
 /** What {@link useHiddenControls} returns. */
@@ -21,9 +21,9 @@ export type UseHiddenControlsReturn = {
  *
  * The choice is kept by the view store ({@link useViewStore}), so someone who
  * hid the buttons still has them hidden on the next launch. So that the screen
- * then does not look broken, the way back is shown for
- * {@link RESTORE_HINT_DURATION_MS} every time the buttons are hidden, and again
- * on each launch that starts with them hidden.
+ * then does not look broken, the way back is shown once per app run, the first
+ * time the buttons are hidden (which may be at launch), for up to
+ * {@link RESTORE_HINT_DURATION_MS}. Bringing the buttons back ends it early.
  *
  * @param ready `true` once the camera is on screen and the message can be read.
  */
@@ -44,11 +44,12 @@ export function useHiddenControls(ready: boolean): UseHiddenControlsReturn {
 
   // Stryker disable ArrayDeclaration -- equivalent mutant: the view store keeps setControlsHidden stable, so [] behaves identically
   const hide = useCallback(() => {
-    setHintDone(false);
     setControlsHidden(true);
   }, [setControlsHidden]);
 
   const show = useCallback(() => {
+    // Whoever just brought the buttons back knows how to.
+    setHintDone(true);
     setControlsHidden(false);
   }, [setControlsHidden]);
   // Stryker restore ArrayDeclaration

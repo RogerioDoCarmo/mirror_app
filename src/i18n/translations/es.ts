@@ -14,7 +14,7 @@ export const es: TranslationMap = {
   'camera.turnTorchOff': 'Apagar la linterna',
   'camera.hideControls': 'Ocultar botones',
   'camera.showControls': 'Mostrar botones',
-  'camera.showControlsHint': 'Toca para mostrar los botones',
+  'camera.showControlsHint': 'Toca para ver botones',
   'camera.zoomHint': 'Pellizca para hacer zoom',
   'camera.flipHint': 'Desliza para verte como te ven los demás',
 };

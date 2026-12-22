@@ -351,7 +351,7 @@ describe('MirrorScreen — controls end to end', () => {
 
       expectButtons(false);
       expect(screen.queryByTestId('torch-button')).toBeNull();
-      expect(screen.getByText('Tap to show the buttons')).toBeTruthy();
+      expect(screen.getByText('Tap for buttons')).toBeTruthy();
     });
 
     it('brings them back with a tap anywhere, without flipping the view', () => {
@@ -385,6 +385,17 @@ describe('MirrorScreen — controls end to end', () => {
       expectButtons(false);
       expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
       expect(screen.getByTestId('camera-view')).toHaveProp('zoom', expect.closeTo(0.3, 10));
+    });
+
+    it('says how to get them back only the first time in a run', () => {
+      render(<MirrorScreen />, { wrapper });
+      hide();
+      tap();
+
+      hide();
+
+      expectButtons(false);
+      expect(screen.queryByTestId('restore-hint')).toBeNull();
     });
 
     it('keeps them hidden after a restart, and says again how to get them back', () => {
