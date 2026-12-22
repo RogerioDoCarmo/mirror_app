@@ -82,7 +82,7 @@ SLIDES = [
           labels=["Mirror view", "As others see you"]),
     Slide("05-back-camera", caption="Back camera and flashlight", frames=["back-torch"]),
     Slide("06-privacy", gradient=NIGHT, title="Private\nby design.",
-          subtitle="Nothing is ever recorded, stored, or sent.\nThe camera stays on your device."),
+          subtitle="Nothing from your camera is ever\nrecorded, stored, or sent."),
     Slide("07-languages", gradient=DAY, title="Speaks your\nlanguage.",
           subtitle="Fully translated and ready to use.", badge="EN \u00b7 PT \u00b7 ES \u00b7 JA"),
 ]

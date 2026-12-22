@@ -6,7 +6,7 @@ import type { CameraFacing } from '@/core/domain/camera';
  *
  * The application layer depends on this interface; adapters (e.g.
  * `useExpoFileViewStore`) implement it. Nothing here is personal data: each
- * value is a yes-or-no flag that never leaves the device.
+ * value is a yes-or-no flag that the app never sends anywhere.
  */
 export interface IViewStorePort {
   /**
