@@ -8,6 +8,7 @@ import { useExpoLocalization } from '@/adapters/expo-localization/ExpoLocalizati
 import { CameraProvider } from '@/application/providers/CameraProvider';
 import { HintStoreProvider } from '@/application/providers/HintStoreProvider';
 import { LocaleProvider } from '@/application/providers/LocaleProvider';
+import { MirrorStoreProvider } from '@/application/providers/MirrorStoreProvider';
 import type { TranslationKey } from '@/core/domain/translations';
 import { useCamera } from '@/hooks/useCamera';
 import type { PinchResponderHandlers } from '@/hooks/usePinchZoom';
@@ -63,6 +64,21 @@ jest.mock('expo-camera', () => {
   return { CameraView: MockCameraView };
 });
 
+// The mirror store is real, on top of this fake file system.
+/** Names of the marker files on the fake device; they outlive an unmount, as a restart would. */
+const mockFiles = new Set<string>();
+
+jest.mock('expo-file-system', () => ({
+  Paths: { document: 'DOC_DIR' },
+  File: jest.fn().mockImplementation((_dir: string, name: string) => ({
+    get exists() {
+      return mockFiles.has(name);
+    },
+    create: () => mockFiles.add(name),
+    delete: () => mockFiles.delete(name),
+  })),
+}));
+
 const mockUseCamera = jest.mocked(useCamera);
 const mockUseExpoCameraPermission = jest.mocked(useExpoCameraPermission);
 const mockUseExpoLocalization = jest.mocked(useExpoLocalization);
@@ -87,7 +103,9 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   >
     <LocaleProvider>
       <HintStoreProvider>
-        <CameraProvider>{children}</CameraProvider>
+        <MirrorStoreProvider>
+          <CameraProvider>{children}</CameraProvider>
+        </MirrorStoreProvider>
       </HintStoreProvider>
     </LocaleProvider>
   </SafeAreaProvider>
@@ -151,6 +169,7 @@ const FLIPPED = { transform: [{ scaleX: -1 }] };
 describe('MirrorScreen — controls end to end', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFiles.clear();
     mockUseExpoLocalization.mockReturnValue({
       locale: 'en',
       t: (key: TranslationKey) => en[key],
@@ -216,6 +235,32 @@ describe('MirrorScreen — controls end to end', () => {
 
     expect(screen.getByTestId('camera-view')).toHaveProp('facing', 'back');
     expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+  });
+
+  it('shows each camera as it was last shown, after a switch and after a restart', () => {
+    const { unmount } = render(<MirrorScreen />, { wrapper });
+    fireEvent.press(screen.getByTestId('mirror-toggle-button')); // front, flipped
+    fireEvent.press(screen.getByTestId('camera-flip-button')); // back, untouched
+    expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
+    fireEvent.press(screen.getByTestId('camera-flip-button')); // front
+    expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+    unmount();
+
+    render(<MirrorScreen />, { wrapper });
+
+    expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+    expect(screen.getByRole('button', { name: 'Show mirror view' })).toBeTruthy();
+  });
+
+  it('forgets a flip the user undid before restarting', () => {
+    const { unmount } = render(<MirrorScreen />, { wrapper });
+    fireEvent.press(screen.getByTestId('mirror-toggle-button'));
+    fireEvent.press(screen.getByTestId('mirror-toggle-button'));
+    unmount();
+
+    render(<MirrorScreen />, { wrapper });
+
+    expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
   });
 
   it('keeps pinch zoom working while the preview is flipped', () => {

@@ -199,13 +199,13 @@ mapping anchored to real files, and an honest account of the trade-offs.
 src/
 ├── core/                     # ← inward-most: no library imports
 │   ├── domain/               #   pure types (PermissionState, TranslationKey, SupportedLocale)
-│   └── ports/                #   interfaces the app depends on (ICameraPermissionPort, ILocalePort, IHintStorePort)
+│   └── ports/                #   interfaces the app depends on (ICameraPermissionPort, ILocalePort, IHintStorePort, IMirrorStorePort)
 ├── adapters/                 # the ONLY importers of expo-* libraries
 │   ├── expo-camera/          #   ExpoCameraPermissionAdapter implements ICameraPermissionPort
-│   ├── expo-file-system/     #   ExpoFileHintStoreAdapter implements IHintStorePort
+│   ├── expo-file-system/     #   hint and mirror stores (IHintStorePort, IMirrorStorePort)
 │   └── expo-localization/    #   ExpoLocalizationAdapter implements ILocalePort
 ├── application/
-│   └── providers/            # dependency injection via React Context (CameraProvider, LocaleProvider, HintStoreProvider)
+│   └── providers/            # dependency injection via React Context (CameraProvider, LocaleProvider, HintStoreProvider, MirrorStoreProvider)
 ├── components/
 │   ├── Button/               # reusable accessible pressable
 │   ├── FloatingIconButton/   # round vector-icon button (CameraFlipButton, MirrorToggleButton, TorchButton)
