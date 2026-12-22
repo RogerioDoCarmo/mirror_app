@@ -84,31 +84,12 @@ describe('useHiddenControls', () => {
     expect(result.current.hintVisible).toBe(true);
   });
 
-  it('says it again each time the buttons are hidden', () => {
-    storeWith(true);
-    const { result } = setup();
-    advance(RESTORE_HINT_DURATION_MS);
-    expect(result.current.hintVisible).toBe(false);
-
-    act(() => {
-      result.current.hide();
-    });
-
-    expect(result.current.hintVisible).toBe(true);
-  });
-
-  it('gives the message its full time again after the buttons were briefly shown', () => {
+  it('gives the message its full time if the camera went away meanwhile', () => {
     storeWith(true);
     const { result, rerender } = setup();
     advance(3000);
 
-    // Shown again with the message still up, then hidden once more.
-    storeWith(false);
-    rerender({ ready: true });
-    act(() => {
-      result.current.hide();
-    });
-    storeWith(true);
+    rerender({ ready: false });
     rerender({ ready: true });
 
     // The first timer would have fired here had it not been cancelled.
@@ -116,5 +97,55 @@ describe('useHiddenControls', () => {
     expect(result.current.hintVisible).toBe(true);
     advance(1);
     expect(result.current.hintVisible).toBe(false);
+  });
+
+  /** Hides or shows through the hook, then lets the store catch up. */
+  const press = ({ result, rerender }: ReturnType<typeof setup>, action: 'hide' | 'show') => {
+    act(() => {
+      result.current[action]();
+    });
+    storeWith(action === 'hide');
+    rerender({ ready: true });
+  };
+
+  it('says it the first time the buttons are hidden', () => {
+    const utils = setup();
+
+    press(utils, 'hide');
+
+    expect(utils.result.current.hintVisible).toBe(true);
+  });
+
+  it('does not say it again when the buttons are hidden a second time', () => {
+    const utils = setup();
+    press(utils, 'hide');
+    advance(RESTORE_HINT_DURATION_MS);
+    press(utils, 'show');
+
+    press(utils, 'hide');
+
+    expect(utils.result.current.hidden).toBe(true);
+    expect(utils.result.current.hintVisible).toBe(false);
+  });
+
+  it('counts a message cut short by bringing the buttons back as said', () => {
+    const utils = setup();
+    press(utils, 'hide');
+    advance(1000);
+    press(utils, 'show');
+
+    press(utils, 'hide');
+
+    expect(utils.result.current.hintVisible).toBe(false);
+  });
+
+  it('does not say it again after saying it at launch', () => {
+    storeWith(true);
+    const utils = setup();
+    press(utils, 'show');
+
+    press(utils, 'hide');
+
+    expect(utils.result.current.hintVisible).toBe(false);
   });
 });

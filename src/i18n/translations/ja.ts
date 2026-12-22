@@ -13,7 +13,7 @@ export const ja: TranslationMap = {
   'camera.turnTorchOff': 'ライトを消す',
   'camera.hideControls': 'ボタンを隠す',
   'camera.showControls': 'ボタンを表示',
-  'camera.showControlsHint': 'タップしてボタンを表示',
+  'camera.showControlsHint': 'タップでボタン表示',
   'camera.zoomHint': 'ピンチでズーム',
   'camera.flipHint': 'スワイプして他の人から見た自分を表示',
 };
