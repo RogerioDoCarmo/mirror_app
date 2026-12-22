@@ -8,7 +8,7 @@ import { useExpoLocalization } from '@/adapters/expo-localization/ExpoLocalizati
 import { CameraProvider } from '@/application/providers/CameraProvider';
 import { HintStoreProvider } from '@/application/providers/HintStoreProvider';
 import { LocaleProvider } from '@/application/providers/LocaleProvider';
-import { MirrorStoreProvider } from '@/application/providers/MirrorStoreProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import type { TranslationKey } from '@/core/domain/translations';
 import { useCamera } from '@/hooks/useCamera';
 import type { PinchResponderHandlers } from '@/hooks/usePinchZoom';
@@ -103,9 +103,9 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   >
     <LocaleProvider>
       <HintStoreProvider>
-        <MirrorStoreProvider>
+        <ViewStoreProvider>
           <CameraProvider>{children}</CameraProvider>
-        </MirrorStoreProvider>
+        </ViewStoreProvider>
       </HintStoreProvider>
     </LocaleProvider>
   </SafeAreaProvider>
@@ -322,6 +322,105 @@ describe('MirrorScreen — controls end to end', () => {
     fireEvent.press(screen.getByTestId('camera-flip-button')); // back again
     expect(screen.getByTestId('camera-view')).toHaveProp('enableTorch', false);
     expect(screen.getByRole('button', { name: 'Turn flashlight on' })).toBeTruthy();
+  });
+
+  describe('hiding the buttons', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const hide = () => {
+      fireEvent.press(screen.getByTestId('hide-controls-button'));
+    };
+
+    /** A finger lands and lifts in the middle of the preview. */
+    const tap = () => {
+      swipe([200, 400], [200, 400]);
+    };
+
+    const expectButtons = (shown: boolean) => {
+      for (const id of ['camera-flip-button', 'mirror-toggle-button', 'hide-controls-button']) {
+        expect(screen.queryByTestId(id) !== null).toBe(shown);
+      }
+    };
+
+    it('clears every button, the eye included, and says how to get them back', () => {
+      render(<MirrorScreen />, { wrapper });
+
+      hide();
+
+      expectButtons(false);
+      expect(screen.queryByTestId('torch-button')).toBeNull();
+      expect(screen.getByText('Tap to show the buttons')).toBeTruthy();
+    });
+
+    it('brings them back with a tap anywhere, without flipping the view', () => {
+      render(<MirrorScreen />, { wrapper });
+      hide();
+
+      tap();
+
+      expectButtons(true);
+      expect(screen.queryByTestId('restore-hint')).toBeNull();
+      expect(screen.getByTestId('pinch-zoom-area')).not.toHaveStyle(FLIPPED);
+    });
+
+    it('brings them back for a screen reader user through the unseen button', () => {
+      render(<MirrorScreen />, { wrapper });
+      hide();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Show buttons' }));
+
+      expect(screen.queryByTestId('show-controls-button')).toBeNull();
+      expectButtons(true);
+    });
+
+    it('still flips with a swipe and zooms with a pinch, and keeps the buttons away', () => {
+      render(<MirrorScreen />, { wrapper });
+      hide();
+
+      swipe([300, 400], [100, 400]);
+      pinch(100, 160);
+
+      expectButtons(false);
+      expect(screen.getByTestId('pinch-zoom-area')).toHaveStyle(FLIPPED);
+      expect(screen.getByTestId('camera-view')).toHaveProp('zoom', expect.closeTo(0.3, 10));
+    });
+
+    it('keeps them hidden after a restart, and says again how to get them back', () => {
+      const { unmount } = render(<MirrorScreen />, { wrapper });
+      hide();
+      unmount();
+
+      render(<MirrorScreen />, { wrapper });
+
+      expectButtons(false);
+      expect(screen.getByTestId('restore-hint')).toBeTruthy();
+    });
+
+    it('takes the message away after a few seconds', () => {
+      jest.useFakeTimers();
+      render(<MirrorScreen />, { wrapper });
+      hide();
+
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+
+      expect(screen.queryByTestId('restore-hint')).toBeNull();
+      expectButtons(false);
+    });
+
+    it('holds the one-time hints back while the buttons are hidden', () => {
+      mockUseExpoFileHintStore.mockReturnValue(hintStore(false, false));
+      render(<MirrorScreen />, { wrapper });
+
+      hide();
+
+      expect(screen.queryByTestId('zoom-hint')).toBeNull();
+      expect(screen.queryByTestId('flip-hint')).toBeNull();
+      expect(mockMarkFlipHintSeen).not.toHaveBeenCalled();
+    });
   });
 
   describe('zoom hint', () => {

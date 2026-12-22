@@ -5,7 +5,7 @@ import { MirrorScreen } from '@/screens/MirrorScreen';
 import { CameraProvider } from '@/application/providers/CameraProvider';
 import { HintStoreProvider } from '@/application/providers/HintStoreProvider';
 import { LocaleProvider } from '@/application/providers/LocaleProvider';
-import { MirrorStoreProvider } from '@/application/providers/MirrorStoreProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 
 /**
  * Root application component.
@@ -13,7 +13,7 @@ import { MirrorStoreProvider } from '@/application/providers/MirrorStoreProvider
  * Wraps the app tree with {@link SafeAreaProvider} (insets for the floating
  * control buttons), {@link LocaleProvider} (OS language detection and
  * translations), {@link HintStoreProvider} (remembers which one-time hints were
- * shown), {@link MirrorStoreProvider} (remembers how each camera is shown) and
+ * shown), {@link ViewStoreProvider} (remembers the mirror choice and hidden buttons) and
  * {@link CameraProvider} (camera permission adapter), then renders
  * {@link MirrorScreen} with a light status bar.
  */
@@ -22,12 +22,12 @@ export default function App() {
     <SafeAreaProvider>
       <LocaleProvider>
         <HintStoreProvider>
-          <MirrorStoreProvider>
+          <ViewStoreProvider>
             <CameraProvider>
               <MirrorScreen />
               <StatusBar style="light" />
             </CameraProvider>
-          </MirrorStoreProvider>
+          </ViewStoreProvider>
         </HintStoreProvider>
       </LocaleProvider>
     </SafeAreaProvider>

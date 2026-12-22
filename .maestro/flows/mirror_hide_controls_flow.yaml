@@ -1,0 +1,77 @@
+appId: com.rogeriodocarmo.miroji
+---
+# The eye button clears every button off the preview, a tap anywhere brings them
+# back, and a hidden screen stays hidden across a restart. clearState first, so
+# the flow starts with the buttons shown; the two-step launch is explained in
+# mirror_controls_flow.yaml.  Everything is matched by testID, because the
+# labels are localised.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: unset
+
+- launchApp:
+    permissions:
+      camera: allow
+
+- extendedWaitUntil:
+    visible:
+      id: 'hide-controls-button'
+    timeout: 120000
+
+- tapOn:
+    id: 'hide-controls-button'
+
+- assertNotVisible:
+    id: 'mirror-toggle-button'
+
+- assertNotVisible:
+    id: 'camera-flip-button'
+
+- assertNotVisible:
+    id: 'hide-controls-button'
+
+- takeScreenshot: controls-hidden
+
+# A tap in the middle of the preview, not on any button.
+- tapOn:
+    point: 50%,40%
+
+- extendedWaitUntil:
+    visible:
+      id: 'mirror-toggle-button'
+    timeout: 30000
+
+- assertVisible:
+    id: 'camera-flip-button'
+
+- assertVisible:
+    id: 'hide-controls-button'
+
+# Hidden again, and still hidden after a restart (app data is kept).
+- tapOn:
+    id: 'hide-controls-button'
+
+- launchApp:
+    permissions:
+      camera: allow
+
+# The message saying how to get them back proves the screen is up.
+- extendedWaitUntil:
+    visible:
+      id: 'restore-hint'
+    timeout: 120000
+
+- assertNotVisible:
+    id: 'mirror-toggle-button'
+
+- assertNotVisible:
+    id: 'camera-flip-button'
+
+- tapOn:
+    point: 50%,40%
+
+- extendedWaitUntil:
+    visible:
+      id: 'mirror-toggle-button'
+    timeout: 30000

@@ -27,7 +27,7 @@ The app reads your device's language setting locally to display its interface in
 
 The first time you open Miroji it briefly shows two tips, one after the other: that you can pinch to zoom, and that you can swipe sideways (or tap the flip button) to see yourself the way other people see you. To avoid showing each tip again, the app saves one empty file per tip, named `zoom-hint-seen` and `flip-hint-seen`, in its own private storage on your device. The files contain nothing, are not personal data, are never read by anyone but the app, and never leave your device. They are removed when you uninstall Miroji or clear its data. If you already used an earlier version, you will see the second tip once after updating.
 
-Miroji also remembers how you like each camera shown. While a camera's image is flipped, the app keeps one empty file for it, named `front-camera-flipped` or `back-camera-flipped`, so it looks the same the next time you open the app. Flipping it back removes the file. These files are stored and removed in the same way as the ones above, and never leave your device.
+Miroji also remembers how you like each camera shown. While a camera's image is flipped, the app keeps one empty file for it, named `front-camera-flipped` or `back-camera-flipped`, so it looks the same the next time you open the app. Flipping it back removes the file. In the same way, while you have the on-screen buttons hidden, the app keeps one empty file named `controls-hidden`, removed when you show them again. These files are stored and removed in the same way as the ones above, and never leave your device.
 
 ## 6. Data sharing and selling
 

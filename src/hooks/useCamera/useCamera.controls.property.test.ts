@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import * as fc from 'fast-check';
 import { useExpoCameraPermission } from '@/adapters/expo-camera/ExpoCameraPermissionAdapter';
 import { CameraProvider } from '@/application/providers/CameraProvider';
-import { MirrorStoreProvider } from '@/application/providers/MirrorStoreProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import { useCamera } from './useCamera';
 
 jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
@@ -13,11 +13,7 @@ jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
 const mockUseExpoCameraPermission = jest.mocked(useExpoCameraPermission);
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
-  React.createElement(
-    MirrorStoreProvider,
-    null,
-    React.createElement(CameraProvider, null, children),
-  );
+  React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
 
 describe('useCamera — facing and mirror property tests', () => {
   beforeEach(() => {

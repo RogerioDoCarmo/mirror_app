@@ -3,7 +3,7 @@ import type { GestureResponderEvent } from 'react-native';
 import { act, renderHook } from '@testing-library/react-native';
 import { useExpoCameraPermission } from '@/adapters/expo-camera/ExpoCameraPermissionAdapter';
 import { CameraProvider } from '@/application/providers/CameraProvider';
-import { MirrorStoreProvider } from '@/application/providers/MirrorStoreProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import { useCamera } from './useCamera';
 
 jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
@@ -27,11 +27,7 @@ jest.mock('expo-file-system', () => ({
 const mockUseExpoCameraPermission = jest.mocked(useExpoCameraPermission);
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
-  React.createElement(
-    MirrorStoreProvider,
-    null,
-    React.createElement(CameraProvider, null, children),
-  );
+  React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
 
 const setup = () => renderHook(() => useCamera(), { wrapper });
 
