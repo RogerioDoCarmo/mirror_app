@@ -122,7 +122,8 @@ jobs:
             "$HOME/.maestro/bin/maestro" test \
               .maestro/flows/mirror_permission_flow.yaml \
               .maestro/flows/mirror_camera_flow.yaml \
-              .maestro/flows/mirror_controls_flow.yaml && exit 0
+              .maestro/flows/mirror_controls_flow.yaml \
+              .maestro/flows/mirror_persistence_flow.yaml && exit 0
             code=$?
             echo "Attempt $i failed (exit $code)."
           done
@@ -262,7 +263,7 @@ jobs:
             # action does not preserve bash "\" line-continuations inside its
             # script block, so a multi-line command leaks a literal "\" as an
             # argument ("Flow path does not exist: .../\").
-            MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro test .maestro/flows/mirror_permission_flow.yaml .maestro/flows/mirror_camera_flow.yaml .maestro/flows/mirror_controls_flow.yaml
+            MAESTRO_DRIVER_STARTUP_TIMEOUT=300000 maestro test .maestro/flows/mirror_permission_flow.yaml .maestro/flows/mirror_camera_flow.yaml .maestro/flows/mirror_controls_flow.yaml .maestro/flows/mirror_persistence_flow.yaml
             EXIT_CODE=$?
             kill $LOGCAT_PID 2>/dev/null || true
             exit $EXIT_CODE
