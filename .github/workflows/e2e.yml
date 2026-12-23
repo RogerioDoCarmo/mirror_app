@@ -97,6 +97,9 @@ jobs:
           # CI runners are slower than local machines; give the XCTest
           # driver extra time to attach to the simulator before timing out.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
+          # Maestro's logs are uploaded below, and artifacts are not masked the
+          # way job logs are, so keep the token out of this step altogether.
+          EXPO_TOKEN: ''
         run: |
           # Flows are listed explicitly in dependency order rather than
           # using the glob form ("test .maestro/flows/"), which would run
@@ -127,9 +130,33 @@ jobs:
               .maestro/flows/mirror_hide_controls_flow.yaml && exit 0
             code=$?
             echo "Attempt $i failed (exit $code)."
+            # A passing retry turns the job green, so keep the evidence now.
+            echo "::warning title=E2E retry::Maestro attempt $i failed. See the ios-crash-reports artifact."
+            reports="/tmp/ios-crash-reports/attempt-$i"
+            mkdir -p "$reports"
+            # macOS writes a crash report a few seconds after the crash.
+            sleep 10
+            cp "$HOME"/Library/Logs/DiagnosticReports/*.ips "$reports/" || true
+            cp -R "$HOME/.maestro/tests" "$reports/maestro" || true
+            # "Crashed or stopped" leaves no .ips when the app was killed
+            # instead, and then only the simulator's log says why.
+            xcrun simctl spawn booted log show --last 15m --style compact \
+              --predicate 'process CONTAINS[c] "miroji" OR eventMessage CONTAINS "com.rogeriodocarmo.miroji"' \
+              > "$reports/simulator.log" || true
           done
           echo "All $attempts attempts failed."
           exit "$code"
+
+      # `always()`, not `failure()`: the crash worth reading is usually the one
+      # a retry absorbed. Nothing is uploaded when every first attempt passed.
+      - name: Upload iOS crash reports from failed attempts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-crash-reports
+          path: /tmp/ios-crash-reports/
+          if-no-files-found: ignore
+          overwrite: true
 
       - name: Capture simulator screenshot on failure
         if: failure()
