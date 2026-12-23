@@ -11,6 +11,9 @@ export const pt: TranslationMap = {
   'camera.showAsOthersSeeYou': 'Mostrar como os outros veem você',
   'camera.turnTorchOn': 'Ligar a lanterna',
   'camera.turnTorchOff': 'Desligar a lanterna',
+  'camera.hideControls': 'Ocultar botões',
+  'camera.showControls': 'Mostrar botões',
+  'camera.showControlsHint': 'Toque para ver botões',
   'camera.zoomHint': 'Pince para ampliar',
   'camera.flipHint': 'Deslize para se ver como os outros veem',
 };

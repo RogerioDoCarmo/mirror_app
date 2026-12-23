@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react-native';
 import * as fc from 'fast-check';
 import { useExpoCameraPermission } from '@/adapters/expo-camera/ExpoCameraPermissionAdapter';
 import { CameraProvider } from '@/application/providers/CameraProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import type { PermissionState } from '@/core/domain/permission';
 import { useCamera } from './useCamera';
 
@@ -26,7 +27,7 @@ const mockRequestPermission = jest.fn();
 // Wrap the hook under test inside CameraProvider so the adapter mock is wired
 // through context, mirroring the production setup.
 const wrapper = ({ children }: { children: React.ReactNode }) =>
-  React.createElement(CameraProvider, null, children);
+  React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
 
 describe('useCamera — property tests', () => {
   beforeEach(() => {

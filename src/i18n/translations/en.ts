@@ -11,6 +11,9 @@ export const en: TranslationMap = {
   'camera.showAsOthersSeeYou': 'Show as others see you',
   'camera.turnTorchOn': 'Turn flashlight on',
   'camera.turnTorchOff': 'Turn flashlight off',
+  'camera.hideControls': 'Hide buttons',
+  'camera.showControls': 'Show buttons',
+  'camera.showControlsHint': 'Tap for buttons',
   'camera.zoomHint': 'Pinch to zoom',
   'camera.flipHint': 'Swipe to see yourself as others do',
 };

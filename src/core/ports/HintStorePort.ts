@@ -3,7 +3,7 @@
  *
  * The application layer depends on this interface; adapters (e.g.
  * `useExpoFileHintStore`) implement it. Nothing here is personal data: each hint
- * is a plain "has this been shown" flag that never leaves the device.
+ * is a plain "has this been shown" flag that the app never sends anywhere.
  */
 export interface IHintStorePort {
   /** `true` once the pinch-to-zoom hint has been shown on this device. */

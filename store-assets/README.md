@@ -17,6 +17,11 @@ captures** (the floating buttons drawn on with `tools/controls.py`, the picture
 flipped or zoomed digitally), not fresh screenshots; `05-back-camera` is not
 produced until a real back-camera capture with the flashlight on exists.
 
+## Listing texts
+
+`listing/` holds the store description for each language, the same text for both
+stores (4000 characters at most). `en-US`, `pt-BR`, `es` and `ja`.
+
 ## Contents
 
 | Path                               | Store slot                    | Dimensions |

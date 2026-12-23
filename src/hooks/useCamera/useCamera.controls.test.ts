@@ -3,16 +3,31 @@ import type { GestureResponderEvent } from 'react-native';
 import { act, renderHook } from '@testing-library/react-native';
 import { useExpoCameraPermission } from '@/adapters/expo-camera/ExpoCameraPermissionAdapter';
 import { CameraProvider } from '@/application/providers/CameraProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import { useCamera } from './useCamera';
 
 jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
   useExpoCameraPermission: jest.fn(),
 }));
 
+/** Names of the marker files on the fake device; they outlive an unmount, as a restart would. */
+const mockFiles = new Set<string>();
+
+jest.mock('expo-file-system', () => ({
+  Paths: { document: 'DOC_DIR' },
+  File: jest.fn().mockImplementation((_dir: string, name: string) => ({
+    get exists() {
+      return mockFiles.has(name);
+    },
+    create: () => mockFiles.add(name),
+    delete: () => mockFiles.delete(name),
+  })),
+}));
+
 const mockUseExpoCameraPermission = jest.mocked(useExpoCameraPermission);
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
-  React.createElement(CameraProvider, null, children);
+  React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
 
 const setup = () => renderHook(() => useCamera(), { wrapper });
 
@@ -38,6 +53,7 @@ const pinchOut = (result: ReturnType<typeof setup>['result']) => {
 describe('useCamera — facing, zoom and mirror', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFiles.clear();
     mockUseExpoCameraPermission.mockReturnValue({
       permission: null,
       requestPermission: jest.fn(),
@@ -142,22 +158,44 @@ describe('useCamera — facing, zoom and mirror', () => {
     expect(result.current.previewFlipped).toBe(true);
   });
 
-  it('puts the mirror choice back to the natural look of the camera it switches to', () => {
+  it('keeps the mirror choice of each camera when switching between them', () => {
     const { result } = setup();
     act(() => {
       result.current.toggleMirrored(); // front, as others see you
     });
 
     act(() => {
-      result.current.toggleFacing(); // back
+      result.current.toggleFacing(); // back, still untouched
     });
     expect(result.current.showMirrored).toBe(false);
+    expect(result.current.previewFlipped).toBe(false);
 
     act(() => {
       result.current.toggleFacing(); // front again
     });
+    expect(result.current.showMirrored).toBe(false);
+    expect(result.current.previewFlipped).toBe(true);
+  });
+
+  it('restores the choice of each camera after a restart', () => {
+    const { result: before, unmount } = setup();
+    act(() => {
+      before.current.toggleFacing(); // back
+    });
+    act(() => {
+      before.current.toggleMirrored(); // back, as a mirror
+    });
+    unmount();
+
+    const { result } = setup();
+    expect(result.current.facing).toBe('front');
     expect(result.current.showMirrored).toBe(true);
-    expect(result.current.previewFlipped).toBe(false);
+
+    act(() => {
+      result.current.toggleFacing();
+    });
+    expect(result.current.showMirrored).toBe(true);
+    expect(result.current.previewFlipped).toBe(true);
   });
 
   it('keeps toggleMirrored referentially stable', () => {
@@ -176,6 +214,7 @@ describe('useCamera — facing, zoom and mirror', () => {
 describe('useCamera — flashlight', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFiles.clear();
     mockUseExpoCameraPermission.mockReturnValue({
       permission: null,
       requestPermission: jest.fn(),

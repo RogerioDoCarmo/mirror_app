@@ -21,6 +21,10 @@ jest.mock('@/hooks/useFlipHint', () => ({
   useFlipHint: jest.fn(),
 }));
 
+jest.mock('@/hooks/useHiddenControls', () => ({
+  useHiddenControls: jest.fn(),
+}));
+
 jest.mock('@/adapters/expo-localization/ExpoLocalizationAdapter', () => ({
   useExpoLocalization: jest.fn(),
 }));
@@ -66,6 +70,10 @@ const { useCamera } = require('@/hooks/useCamera') as { useCamera: jest.Mock };
 const { useZoomHint } = require('@/hooks/useZoomHint') as { useZoomHint: jest.Mock };
 const { useFlipHint } = require('@/hooks/useFlipHint') as { useFlipHint: jest.Mock };
 const mockDismissFlipHint = jest.fn();
+const { useHiddenControls } = require('@/hooks/useHiddenControls') as {
+  useHiddenControls: jest.Mock;
+};
+const shownControls = { hidden: false, hide: jest.fn(), show: jest.fn(), hintVisible: false };
 const mockUseExpoLocalization = jest.mocked(useExpoLocalization);
 
 const enPort = {
@@ -135,6 +143,7 @@ describe('MirrorScreen', () => {
     jest.clearAllMocks();
     mockUseExpoLocalization.mockReturnValue(enPort);
     useZoomHint.mockReturnValue(false);
+    useHiddenControls.mockReturnValue(shownControls);
     useFlipHint.mockReturnValue({ visible: false, dismiss: mockDismissFlipHint });
   });
 
@@ -505,6 +514,7 @@ describe('MirrorScreen', () => {
 
     it('is not shown otherwise', () => {
       useZoomHint.mockReturnValue(false);
+      useHiddenControls.mockReturnValue(shownControls);
       useCamera.mockReturnValue({ ...baseHookReturn, permission: granted });
 
       render(<MirrorScreen />, { wrapper });
@@ -704,10 +714,52 @@ describe('MirrorScreen', () => {
 
       render(<MirrorScreen />, { wrapper });
 
-      expect(screen.getAllByRole('button')).toHaveLength(3);
+      expect(screen.getAllByRole('button')).toHaveLength(4);
       expect(screen.getAllByRole('button')[0]).toHaveProp('testID', 'torch-button');
       expect(screen.getAllByRole('button')[1]).toHaveProp('testID', 'mirror-toggle-button');
       expect(screen.getAllByRole('button')[2]).toHaveProp('testID', 'camera-flip-button');
+      // The eye sits apart, in the top-right corner.
+      expect(screen.getAllByRole('button')[3]).toHaveProp('testID', 'hide-controls-button');
+    });
+  });
+
+  describe('hiding the buttons', () => {
+    const notched = makeWrapper({ frame, insets: { top: 47, left: 0, right: 5, bottom: 34 } });
+    /** The absolutely positioned view or pressable in the top-right corner. */
+    const topRight = { position: 'absolute' as const, top: 63, right: 21 };
+
+    beforeEach(() => {
+      useCamera.mockReturnValue({ ...baseHookReturn, permission: granted });
+    });
+
+    it('puts the eye in the top-right corner, clear of the notch', () => {
+      render(<MirrorScreen />, { wrapper: notched });
+
+      expect(screen.getByTestId('hide-controls-corner')).toHaveStyle(topRight);
+      expect(screen.queryByTestId('show-controls-button')).toBeNull();
+    });
+
+    it('hides through the hook when the eye is pressed', () => {
+      render(<MirrorScreen />, { wrapper });
+
+      fireEvent.press(screen.getByRole('button', { name: 'Hide buttons' }));
+
+      expect(shownControls.hide).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves only an unseen button where the eye was once hidden', () => {
+      useHiddenControls.mockReturnValue({ ...shownControls, hidden: true });
+
+      render(<MirrorScreen />, { wrapper: notched });
+
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+      expect(screen.getByTestId('show-controls-button')).toHaveStyle({
+        ...topRight,
+        width: 48,
+        height: 48,
+      });
+      fireEvent.press(screen.getByRole('button', { name: 'Show buttons' }));
+      expect(shownControls.show).toHaveBeenCalledTimes(1);
     });
   });
 });

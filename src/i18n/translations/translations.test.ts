@@ -50,4 +50,18 @@ describe('flashlight and zoom hint translations', () => {
       expect(map['camera.turnTorchOn']).not.toBe(map['camera.turnTorchOff']);
     }
   });
+
+  it.each([
+    ['en', 'Hide buttons', 'Show buttons', 'Tap for buttons'],
+    ['pt', 'Ocultar botões', 'Mostrar botões', 'Toque para ver botões'],
+    ['es', 'Ocultar botones', 'Mostrar botones', 'Toca para ver botones'],
+    ['ja', 'ボタンを隠す', 'ボタンを表示', 'タップでボタン表示'],
+  ] as const)(
+    '%s names the buttons that hide and show the controls',
+    (locale, hide, show, hint) => {
+      expect(translations[locale]['camera.hideControls']).toBe(hide);
+      expect(translations[locale]['camera.showControls']).toBe(show);
+      expect(translations[locale]['camera.showControlsHint']).toBe(hint);
+    },
+  );
 });

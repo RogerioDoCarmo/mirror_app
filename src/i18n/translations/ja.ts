@@ -11,6 +11,9 @@ export const ja: TranslationMap = {
   'camera.showAsOthersSeeYou': '他の人から見える向きで表示',
   'camera.turnTorchOn': 'ライトをつける',
   'camera.turnTorchOff': 'ライトを消す',
+  'camera.hideControls': 'ボタンを隠す',
+  'camera.showControls': 'ボタンを表示',
+  'camera.showControlsHint': 'タップでボタン表示',
   'camera.zoomHint': 'ピンチでズーム',
   'camera.flipHint': 'スワイプして他の人から見た自分を表示',
 };
