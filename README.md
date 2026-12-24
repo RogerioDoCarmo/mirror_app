@@ -311,6 +311,8 @@ pnpm android   # Android emulator
 | `pnpm format`        | Run Prettier on all files                                   |
 | `pnpm typecheck`     | Run TypeScript type checking                                |
 
+To send a release to the App Store from a Mac, run `bash scripts/ios-release.sh`. It updates `main`, prepares the iOS project, sets the build number and opens Xcode, ready for **Product › Archive**.
+
 ---
 
 ## License
