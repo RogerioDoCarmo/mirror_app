@@ -9,6 +9,14 @@ const COMMANDS = SCRIPT.split('\n')
   .join('\n');
 
 describe('the iOS release script', () => {
+  it('is what `pnpm ios:release` runs', () => {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'),
+    ) as { scripts: Record<string, string> };
+
+    expect(manifest.scripts['ios:release']).toBe('bash scripts/ios-release.sh');
+  });
+
   it('sets the build number after prebuild, which would otherwise reset it', () => {
     const prebuild = COMMANDS.indexOf('expo prebuild --platform ios --clean');
     const setBuild = COMMANDS.indexOf('Set :CFBundleVersion');

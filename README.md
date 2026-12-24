@@ -310,8 +310,9 @@ pnpm android   # Android emulator
 | `pnpm lint:fix`      | Run ESLint with auto-fix                                    |
 | `pnpm format`        | Run Prettier on all files                                   |
 | `pnpm typecheck`     | Run TypeScript type checking                                |
+| `pnpm ios:release`   | Prepare a release for the App Store and open Xcode (macOS)  |
 
-To send a release to the App Store from a Mac, run `bash scripts/ios-release.sh`. It updates `main`, prepares the iOS project, sets the build number and opens Xcode, ready for **Product › Archive**.
+To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens Xcode, ready for **Product › Archive**.
 
 ---
 
