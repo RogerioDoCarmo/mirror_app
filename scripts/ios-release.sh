@@ -2,7 +2,7 @@
 # Prepares the latest released version for the App Store and opens it in Xcode,
 # ready for Product > Archive. Run it on a Mac, from a clone of this repository:
 #
-#   bash scripts/ios-release.sh [build-number]
+#   pnpm ios:release [build-number]
 #
 # Xcode does the compiling, so it uses no EAS build credit.
 set -euo pipefail
