@@ -1,5 +1,5 @@
 import * as fc from 'fast-check';
-import { isFlipSwipe, SWIPE_MIN_DISTANCE } from './swipe';
+import { isFlipSwipe, isTap, SWIPE_MIN_DISTANCE } from './swipe';
 
 const distanceArb = fc.double({ min: -2000, max: 2000, noNaN: true });
 
@@ -38,6 +38,16 @@ describe('isFlipSwipe — property tests', () => {
           expect(isFlipSwipe(leftward ? -distance : distance, 0)).toBe(true);
         },
       ),
+    );
+  });
+});
+
+describe('isTap — property tests', () => {
+  it('never calls the same movement both a tap and a flip', () => {
+    fc.assert(
+      fc.property(distanceArb, distanceArb, (dx, dy) => {
+        expect(isTap(dx, dy) && isFlipSwipe(dx, dy)).toBe(false);
+      }),
     );
   });
 });

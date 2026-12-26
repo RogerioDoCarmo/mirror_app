@@ -6,7 +6,10 @@
  */
 export type TranslationKey =
   | 'camera.flipHint'
+  | 'camera.hideControls'
   | 'camera.showAsOthersSeeYou'
+  | 'camera.showControls'
+  | 'camera.showControlsHint'
   | 'camera.showMirrorView'
   | 'camera.switchCamera'
   | 'camera.turnTorchOff'

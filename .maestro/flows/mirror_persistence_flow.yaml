@@ -1,0 +1,73 @@
+appId: com.rogeriodocarmo.miroji
+---
+# The mirror choice is kept per camera, across a camera switch and across a
+# restart. clearState first, so the flow always starts unflipped; the two-step
+# launch is explained in mirror_controls_flow.yaml.  The one-time hints show up
+# on this fresh install and ignore touches, so they are left alone.
+#
+# The flip is a visual transform, so it is read through the mirror toggle's
+# `selected` state, which does not depend on the device language.  `selected`
+# means "showing what others see": false on an untouched front camera, true on
+# an untouched back one.
+- launchApp:
+    clearState: true
+    permissions:
+      camera: unset
+
+- launchApp:
+    permissions:
+      camera: allow
+
+- extendedWaitUntil:
+    visible:
+      text: 'camera-view'
+    timeout: 120000
+
+- assertVisible:
+    id: 'mirror-toggle-button'
+    selected: false
+
+- tapOn:
+    id: 'mirror-toggle-button'
+
+- assertVisible:
+    id: 'mirror-toggle-button'
+    selected: true
+
+# The back camera has its own choice, still the natural one (selected, see the
+# top).  Had the front camera's flip carried over, this would read false.
+- tapOn:
+    id: 'camera-flip-button'
+
+- extendedWaitUntil:
+    visible:
+      id: 'torch-button'
+    timeout: 60000
+
+- assertVisible:
+    id: 'mirror-toggle-button'
+    selected: true
+
+# Back on the front camera, the flip is still there.
+- tapOn:
+    id: 'camera-flip-button'
+
+- assertVisible:
+    id: 'mirror-toggle-button'
+    selected: true
+
+# And it survives a restart (launchApp stops the app first; app data is kept).
+- launchApp:
+    permissions:
+      camera: allow
+
+- extendedWaitUntil:
+    visible:
+      text: 'camera-view'
+    timeout: 120000
+
+- assertVisible:
+    id: 'mirror-toggle-button'
+    selected: true
+
+- takeScreenshot: mirror-choice-restored

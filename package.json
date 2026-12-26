@@ -1,6 +1,6 @@
 {
   "name": "mirror-app",
-  "version": "1.5.2",
+  "version": "1.7.1",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",

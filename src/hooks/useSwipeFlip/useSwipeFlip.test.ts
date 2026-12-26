@@ -171,4 +171,72 @@ describe('useSwipeFlip', () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
   });
+
+  describe('tap', () => {
+    const setup = () => {
+      const onFlip = jest.fn();
+      const onTap = jest.fn();
+      const { result } = renderHook(() => useSwipeFlip(onFlip, onTap));
+      return { handlers: result.current, onFlip, onTap };
+    };
+
+    it('reports a finger that lands and lifts, or barely wanders', () => {
+      const { handlers, onFlip, onTap } = setup();
+
+      drag(handlers, [100, 300], []);
+      drag(handlers, [100, 300], [[106, 308]]);
+
+      expect(onTap).toHaveBeenCalledTimes(2);
+      expect(onFlip).not.toHaveBeenCalled();
+    });
+
+    it('does not report a swipe or a drag as a tap', () => {
+      const { handlers, onTap } = setup();
+
+      drag(handlers, [100, 300], [[300, 300]]);
+      drag(handlers, [100, 300], [[130, 300]]);
+      drag(handlers, [100, 100], [[100, 400]]);
+
+      expect(onTap).not.toHaveBeenCalled();
+    });
+
+    it('does not report a tap once a second finger joined', () => {
+      const { handlers, onTap } = setup();
+
+      handlers.onResponderGrant(touchEvent([100, 300]));
+      handlers.onResponderMove(touchEvent([100, 300], [200, 300]));
+      handlers.onResponderRelease(touchEvent());
+
+      expect(onTap).not.toHaveBeenCalled();
+    });
+
+    it('does not report a tap when the pinch takes the gesture over', () => {
+      const { handlers, onTap } = setup();
+
+      handlers.onResponderGrant(touchEvent([100, 300]));
+      handlers.onResponderTerminate(touchEvent());
+      handlers.onResponderRelease(touchEvent());
+
+      expect(onTap).not.toHaveBeenCalled();
+    });
+
+    it('calls the latest tap callback, without rebuilding the handlers', () => {
+      const first = jest.fn();
+      const second = jest.fn();
+      const { result, rerender } = renderHook(
+        ({ cb }: { cb: (() => void) | undefined }) => useSwipeFlip(jest.fn(), cb),
+        { initialProps: { cb: first as (() => void) | undefined } },
+      );
+      const handlers = result.current;
+
+      rerender({ cb: second });
+      drag(handlers, [100, 300], []);
+      rerender({ cb: undefined });
+      drag(handlers, [100, 300], []);
+
+      expect(result.current).toBe(handlers);
+      expect(first).not.toHaveBeenCalled();
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+  });
 });

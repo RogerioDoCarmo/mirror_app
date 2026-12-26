@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Miroji · Last updated: 2 November 2026
+Miroji · Last updated: 22 December 2026
 
 > **Short version:** Miroji is a simple mirror. It shows your device's camera feed on screen in real time. It does **not** collect, store, record, or transmit any personal data, photos, or video. Everything happens on your device.
 
@@ -23,9 +23,13 @@ Miroji requires camera permission for a single purpose: to display your camera f
 
 The app reads your device's language setting locally to display its interface in a supported language (English, Portuguese, Spanish, or Japanese). This preference is read on-device only and is never collected or transmitted.
 
-## 5. One-time tips
+## 5. What the app remembers on your device
 
-The first time you open Miroji it briefly shows two tips, one after the other: that you can pinch to zoom, and that you can swipe sideways (or tap the flip button) to see yourself the way other people see you. To avoid showing each tip again, the app saves one empty file per tip, named `zoom-hint-seen` and `flip-hint-seen`, in its own private storage on your device. The files contain nothing, are not personal data, are never read by anyone but the app, and never leave your device. They are removed when you uninstall Miroji or clear its data. If you already used an earlier version, you will see the second tip once after updating.
+The first time you open Miroji it briefly shows two tips, one after the other: that you can pinch to zoom, and that you can swipe sideways (or tap the flip button) to see yourself the way other people see you. To avoid showing each tip again, the app saves one empty file per tip, named `zoom-hint-seen` and `flip-hint-seen`, in its own private storage on your device. The files contain nothing, are not personal data, and are used only by the app. They are removed from the device when you uninstall Miroji or clear its data. If you already used an earlier version, you will see the second tip once after updating.
+
+Miroji also remembers how you like each camera shown. While a camera's image is flipped, the app keeps one empty file for it, named `front-camera-flipped` or `back-camera-flipped`, so it looks the same the next time you open the app. Flipping it back removes the file. In the same way, while you have the on-screen buttons hidden, the app keeps one empty file named `controls-hidden`, removed when you show them again. These files are stored and removed in the same way as the ones above.
+
+Miroji never sends any of these files anywhere. If your phone's own backup is turned on (Google on Android, iCloud or a computer backup on iPhone), it may copy them, along with other app data, to your own account or computer, and restore them if you reinstall the app. We have no access to those copies.
 
 ## 6. Data sharing and selling
 

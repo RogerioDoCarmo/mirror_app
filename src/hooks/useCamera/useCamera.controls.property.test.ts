@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import * as fc from 'fast-check';
 import { useExpoCameraPermission } from '@/adapters/expo-camera/ExpoCameraPermissionAdapter';
 import { CameraProvider } from '@/application/providers/CameraProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import { useCamera } from './useCamera';
 
 jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
@@ -12,7 +13,7 @@ jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
 const mockUseExpoCameraPermission = jest.mocked(useExpoCameraPermission);
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
-  React.createElement(CameraProvider, null, children);
+  React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
 
 describe('useCamera — facing and mirror property tests', () => {
   beforeEach(() => {
@@ -54,7 +55,7 @@ describe('useCamera — facing and mirror property tests', () => {
               result.current.toggleFacing();
             });
           }
-          // Switching camera resets the mirror choice, so only these toggles count.
+          // Each camera keeps its own choice and these toggles all hit the current one.
           for (let i = 0; i < mirrorToggles; i++) {
             act(() => {
               result.current.toggleMirrored();
@@ -67,6 +68,29 @@ describe('useCamera — facing and mirror property tests', () => {
           unmount();
         },
       ),
+    );
+  });
+
+  it('leaves each camera flipped exactly when it was toggled an odd number of times', () => {
+    fc.assert(
+      fc.property(fc.array(fc.constantFrom('switch', 'mirror'), { maxLength: 12 }), (actions) => {
+        const { result, unmount } = renderHook(() => useCamera(), { wrapper });
+        const toggles = { front: 0, back: 0 };
+
+        for (const action of actions) {
+          act(() => {
+            if (action === 'switch') {
+              result.current.toggleFacing();
+            } else {
+              toggles[result.current.facing] += 1;
+              result.current.toggleMirrored();
+            }
+          });
+          expect(result.current.previewFlipped).toBe(toggles[result.current.facing] % 2 === 1);
+        }
+
+        unmount();
+      }),
     );
   });
 });

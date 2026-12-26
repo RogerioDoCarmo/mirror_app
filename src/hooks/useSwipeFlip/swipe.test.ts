@@ -1,4 +1,4 @@
-import { isFlipSwipe, SWIPE_HORIZONTAL_RATIO, SWIPE_MIN_DISTANCE } from './swipe';
+import { isFlipSwipe, SWIPE_HORIZONTAL_RATIO, SWIPE_MIN_DISTANCE, TAP_SLOP, isTap } from './swipe';
 
 describe('isFlipSwipe', () => {
   it('uses a 60 point minimum and a ratio of 2', () => {
@@ -28,5 +28,23 @@ describe('isFlipSwipe', () => {
     ['a long swipe that wanders vertically', -120, -90],
   ])('does not flip for %s', (_name, dx, dy) => {
     expect(isFlipSwipe(dx, dy)).toBe(false);
+  });
+});
+
+describe('isTap', () => {
+  it('allows the finger to wander by ten points', () => {
+    expect(TAP_SLOP).toBe(10);
+  });
+
+  it.each([
+    [0, 0, true],
+    [10, 10, true],
+    [-10, -10, true],
+    [11, 0, false],
+    [-11, 0, false],
+    [0, 11, false],
+    [0, -11, false],
+  ])('a finger that ended %i, %i from where it landed: %s', (dx, dy, expected) => {
+    expect(isTap(dx, dy)).toBe(expected);
   });
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { renderHook, act } from '@testing-library/react-native';
 import { useExpoCameraPermission } from '@/adapters/expo-camera/ExpoCameraPermissionAdapter';
 import { CameraProvider } from '@/application/providers/CameraProvider';
+import { ViewStoreProvider } from '@/application/providers/ViewStoreProvider';
 import type { PermissionState } from '@/core/domain/permission';
 import { useCamera } from './useCamera';
 
@@ -24,7 +25,7 @@ const makePermission = (
 // Wrap the hook under test inside CameraProvider so useCameraPermission()
 // resolves from context (the adapter module is mocked above).
 const wrapper = ({ children }: { children: React.ReactNode }) =>
-  React.createElement(CameraProvider, null, children);
+  React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
 
 describe('useCamera', () => {
   const mockRequestPermission = jest.fn().mockResolvedValue(makePermission({ granted: true }));

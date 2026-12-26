@@ -4,9 +4,10 @@ import type { CameraFacing } from '@/core/domain/camera';
 import type { PermissionState } from '@/core/domain/permission';
 import type { ICameraPermissionPort } from '@/core/ports/CameraPermissionPort';
 import { useCameraPermission } from '@/application/providers/CameraProvider';
+import { useViewStore } from '@/application/providers/ViewStoreProvider';
 import { usePinchZoom } from '@/hooks/usePinchZoom';
 import type { UsePinchZoomReturn } from '@/hooks/usePinchZoom';
-import { isNaturallyMirrored, needsExtraFlip } from './mirror';
+import { isNaturallyMirrored } from './mirror';
 
 /** Shape returned by {@link useCamera}. */
 export type UseCameraReturn = {
@@ -28,12 +29,13 @@ export type UseCameraReturn = {
   onCameraReady: () => void;
   /** Camera currently feeding the preview. Starts as `'front'` (mirror mode). */
   facing: CameraFacing;
-  /** Swaps between the front and back camera, resetting the zoom and the mirror choice. */
+  /** Swaps between the front and back camera, resetting the zoom. */
   toggleFacing: () => void;
   /**
    * `true` while the user is looking at the mirror view, `false` for the view
-   * other people have of them. Defaults to the camera's own look: mirrored on
-   * the front camera, unmirrored on the back one.
+   * other people have of them. Defaults to the camera's own look (mirrored on
+   * the front camera, unmirrored on the back one) until the user changes it,
+   * after which each camera keeps that choice, also across app restarts.
    */
   showMirrored: boolean;
   /** Switches between the mirror view and the view other people see. */
@@ -67,8 +69,9 @@ export type UseCameraReturn = {
  *
  * The camera starts front-facing because Miroji is a mirror. Switching cameras
  * also resets the zoom, since a zoom level chosen for one lens means nothing
- * for the other, puts the mirror choice back to that camera's natural look and
- * turns the flashlight off, so it is never left lit behind the user's back.
+ * for the other, and turns the flashlight off, so it is never left lit behind
+ * the user's back. The mirror choice is remembered per camera by the mirror
+ * store ({@link useViewStore}).
  * The pinch-to-zoom state is delegated to {@link usePinchZoom}.
  */
 export function useCamera(): UseCameraReturn {
@@ -76,7 +79,7 @@ export function useCamera(): UseCameraReturn {
   const cameraRef = useRef<CameraView | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [facing, setFacing] = useState<CameraFacing>('front');
-  const [showMirrored, setShowMirrored] = useState(isNaturallyMirrored('front'));
+  const { flipped, toggleFlipped } = useViewStore();
   const [torchOn, setTorchOn] = useState(false);
   const { zoom, pinchHandlers, resetZoom } = usePinchZoom();
 
@@ -88,19 +91,20 @@ export function useCamera(): UseCameraReturn {
   const toggleFacing = useCallback(() => {
     const next: CameraFacing = facing === 'front' ? 'back' : 'front';
     setFacing(next);
-    setShowMirrored(isNaturallyMirrored(next));
     setTorchOn(false);
     resetZoom();
   }, [facing, resetZoom]);
-
-  const toggleMirrored = useCallback(() => {
-    setShowMirrored((current) => !current);
-  }, []);
 
   const toggleTorch = useCallback(() => {
     setTorchOn((current) => !current);
   }, []);
   // Stryker restore ArrayDeclaration
+
+  const toggleMirrored = useCallback(() => {
+    toggleFlipped(facing);
+  }, [facing, toggleFlipped]);
+
+  const previewFlipped = flipped[facing];
 
   return {
     permission,
@@ -110,13 +114,13 @@ export function useCamera(): UseCameraReturn {
     onCameraReady,
     facing,
     toggleFacing,
-    showMirrored,
+    showMirrored: isNaturallyMirrored(facing) !== previewFlipped,
     toggleMirrored,
     nativeMirror: isNaturallyMirrored(facing),
     torchOn,
     canUseTorch: facing === 'back',
     toggleTorch,
-    previewFlipped: needsExtraFlip(facing, showMirrored),
+    previewFlipped,
     zoom,
     pinchHandlers,
   };
