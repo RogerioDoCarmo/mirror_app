@@ -65,6 +65,15 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'storybook'
         update-types: ['version-update:semver-major']
+      # Hold fast-check on 4.x: 5 pulls in ESM-only pure-rand, which Jest cannot
+      # load as configured, so every property test fails. Upgrade deliberately,
+      # with a transformIgnorePatterns change.
+      - dependency-name: 'fast-check'
+        update-types: ['version-update:semver-major']
+      # Hold chromatic on 18.x. The CLI drives a paid, dispatch-only workflow,
+      # so take its major in a deliberate PR.
+      - dependency-name: 'chromatic'
+        update-types: ['version-update:semver-major']
     # Collapse the remaining (dev-tooling) updates into a single PR to cut noise.
     groups:
       npm-dev-dependencies:
