@@ -27,6 +27,19 @@ main() {
     command -v "$tool" >/dev/null || fail "$tool is not installed."
   done
 
+  # A plain `open` lets macOS choose among the installed copies of Xcode, so the
+  # selected one is named. It is also the one the command line tools use.
+  local developer_dir xcode version
+  developer_dir=$(xcode-select -p)
+  xcode=${developer_dir%/Contents/Developer}
+  [[ $xcode == *.app ]] || fail "The selected developer directory is not inside an Xcode app: $developer_dir"
+
+  # On Expo SDK 54 an app built with the iOS 27 SDK is killed at launch.
+  version=$(xcodebuild -version)
+  [[ $version =~ ^Xcode\ ([0-9]+) ]] || fail "Could not read the Xcode version from: $version"
+  ((BASH_REMATCH[1] < 27)) ||
+    fail "Xcode ${BASH_REMATCH[1]} is selected. Use Xcode 26 until the Expo SDK is upgraded."
+
   [[ -z $(git status --porcelain) ]] || fail "There are local changes. Commit or discard them first."
 
   git checkout main
@@ -41,7 +54,7 @@ main() {
   /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" "$plist"
   echo "Version $(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$plist"), build $build"
 
-  open ios/Miroji.xcworkspace
+  open -a "$xcode" ios/Miroji.xcworkspace
 }
 
 main "$@"; exit

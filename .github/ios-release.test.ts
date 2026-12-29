@@ -30,6 +30,20 @@ describe('the iOS release script', () => {
     expect(COMMANDS).toContain('git pull --ff-only');
   });
 
+  it('opens the workspace in the selected Xcode, not whichever macOS picks', () => {
+    expect(COMMANDS).toContain('developer_dir=$(xcode-select -p)');
+    expect(COMMANDS).toContain('xcode=${developer_dir%/Contents/Developer}');
+    expect(COMMANDS).toContain('open -a "$xcode" ios/Miroji.xcworkspace');
+    expect(COMMANDS).not.toMatch(/\bopen ios\//u);
+  });
+
+  it('stops on Xcode 27 or later before it changes anything', () => {
+    const check = COMMANDS.indexOf('((BASH_REMATCH[1] < 27))');
+
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(COMMANDS.indexOf('git checkout main'));
+  });
+
   it('never starts an EAS build', () => {
     expect(COMMANDS).not.toMatch(/\beas(-cli)?\b/u);
   });
