@@ -34,16 +34,18 @@ main() {
   xcode=${developer_dir%/Contents/Developer}
   [[ $xcode == *.app ]] || fail "The selected developer directory is not inside an Xcode app: $developer_dir"
 
-  # On Expo SDK 54 an app built with the iOS 27 SDK is killed at launch.
   version=$(xcodebuild -version)
   [[ $version =~ ^Xcode\ ([0-9]+) ]] || fail "Could not read the Xcode version from: $version"
-  ((BASH_REMATCH[1] < 27)) ||
-    fail "Xcode ${BASH_REMATCH[1]} is selected. Use Xcode 26 until the Expo SDK is upgraded."
+  local major=${BASH_REMATCH[1]}
 
   [[ -z $(git status --porcelain) ]] || fail "There are local changes. Commit or discard them first."
 
   git checkout main
   git pull --ff-only
+
+  # An app built with the iOS 27 SDK does not launch without the scene life cycle.
+  ((major < 27)) || grep -q '"enableSceneSupport": true' app.json ||
+    fail "main has no scene support, so an Xcode $major build of it would not launch. Use Xcode 26."
 
   npx -y pnpm@10 install --frozen-lockfile
   export LANG=en_US.UTF-8

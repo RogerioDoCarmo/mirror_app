@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import type { PermissionState } from '@/core/domain/permission';

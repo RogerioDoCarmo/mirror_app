@@ -2,12 +2,11 @@
   "expo": {
     "name": "Miroji",
     "slug": "mirror-app",
-    "version": "1.7.2",
+    "version": "1.8.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "mirrorapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.rogeriodocarmo.miroji",
@@ -25,7 +24,6 @@
       },
       "package": "com.rogeriodocarmo.miroji",
       "permissions": ["android.permission.CAMERA"],
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -74,6 +72,9 @@
           "android": {
             "enableProguardInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true
+          },
+          "ios": {
+            "enableSceneSupport": true
           }
         }
       ]

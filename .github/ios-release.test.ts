@@ -37,11 +37,13 @@ describe('the iOS release script', () => {
     expect(COMMANDS).not.toMatch(/\bopen ios\//u);
   });
 
-  it('stops on Xcode 27 or later before it changes anything', () => {
-    const check = COMMANDS.indexOf('((BASH_REMATCH[1] < 27))');
+  it('stops Xcode 27 or later on a main without scene support, before building', () => {
+    const check = COMMANDS.indexOf(
+      `((major < 27)) || grep -q '"enableSceneSupport": true' app.json`,
+    );
 
-    expect(check).toBeGreaterThan(-1);
-    expect(check).toBeLessThan(COMMANDS.indexOf('git checkout main'));
+    expect(check).toBeGreaterThan(COMMANDS.indexOf('git pull --ff-only'));
+    expect(check).toBeLessThan(COMMANDS.indexOf('expo prebuild'));
   });
 
   it('never starts an EAS build', () => {
