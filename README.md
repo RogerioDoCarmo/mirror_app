@@ -112,10 +112,10 @@ It works out well here specifically because the core feature translates directly
 
 | Layer           | Choice                                             |
 | --------------- | -------------------------------------------------- |
-| Framework       | [Expo](https://expo.dev) SDK 54 (Managed Workflow) |
-| Language        | TypeScript 5.9 — strict mode                       |
-| UI              | React Native 0.81 + New Architecture               |
-| Camera          | expo-camera v17                                    |
+| Framework       | [Expo](https://expo.dev) SDK 57 (Managed Workflow) |
+| Language        | TypeScript 6.0 — strict mode                       |
+| UI              | React Native 0.86 + New Architecture               |
+| Camera          | expo-camera v57                                    |
 | Package manager | pnpm                                               |
 
 ---
@@ -312,7 +312,7 @@ pnpm android   # Android emulator
 | `pnpm typecheck`     | Run TypeScript type checking                                |
 | `pnpm ios:release`   | Prepare a release for the App Store and open Xcode (macOS)  |
 
-To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens the selected Xcode (`xcode-select -p`), ready for **Product › Archive**. It stops if that is Xcode 27 or later, which needs an Expo SDK upgrade first.
+To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens the selected Xcode (`xcode-select -p`), ready for **Product › Archive**. It stops if that is Xcode 27 or later, until a build made with it has been tried on an iPhone.
 
 ---
 

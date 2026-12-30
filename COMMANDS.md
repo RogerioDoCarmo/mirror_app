@@ -262,7 +262,7 @@ git reset --soft HEAD~1
 
 ## Project-Specific Notes
 
-- **Read the versioned Expo docs before writing code**: `https://docs.expo.dev/versions/v54.0.0/` (this project pins Expo SDK 54; APIs shift between SDK versions).
+- **Read the versioned Expo docs before writing code**: `https://docs.expo.dev/versions/v57.0.0/` (this project pins Expo SDK 57; APIs shift between SDK versions).
 - **Default locale**: English. **Supported locales**: en, pt, es, ja.
 - **Test stack**: Jest + React Native Testing Library (unit/integration), fast-check (property-based), Stryker (mutation), Maestro (E2E).
 - **Two Storybook configs**: `.rnstorybook/` (on-device) vs `.storybook/` (web, used by Chromatic) — see the Storybook section above.
