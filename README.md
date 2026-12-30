@@ -112,10 +112,10 @@ It works out well here specifically because the core feature translates directly
 
 | Layer           | Choice                                             |
 | --------------- | -------------------------------------------------- |
-| Framework       | [Expo](https://expo.dev) SDK 54 (Managed Workflow) |
-| Language        | TypeScript 5.9 — strict mode                       |
-| UI              | React Native 0.81 + New Architecture               |
-| Camera          | expo-camera v17                                    |
+| Framework       | [Expo](https://expo.dev) SDK 57 (Managed Workflow) |
+| Language        | TypeScript 6.0 — strict mode                       |
+| UI              | React Native 0.86 + New Architecture               |
+| Camera          | expo-camera v57                                    |
 | Package manager | pnpm                                               |
 
 ---
@@ -311,8 +311,11 @@ pnpm android   # Android emulator
 | `pnpm format`        | Run Prettier on all files                                   |
 | `pnpm typecheck`     | Run TypeScript type checking                                |
 | `pnpm ios:release`   | Prepare a release for the App Store and open Xcode (macOS)  |
+| `pnpm ios:device`    | Build with Xcode 27 and install on a cabled iPhone (macOS)  |
 
-To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens the selected Xcode (`xcode-select -p`), ready for **Product › Archive**. It stops if that is Xcode 27 or later, which needs an Expo SDK upgrade first.
+To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens the selected Xcode (`xcode-select -p`), ready for **Product › Archive**. With Xcode 27 or later it stops if `main` does not have scene support switched on, because that build would not launch.
+
+To try a branch on an iPhone with Xcode 27, connect it by cable and run `bash scripts/ios-device.sh <branch>`. It builds a release with `/Applications/Xcode-27.3.app` (or `DEVELOPER_DIR`) without changing the Mac's default Xcode, and installs it on the phone.
 
 ---
 

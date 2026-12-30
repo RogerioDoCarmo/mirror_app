@@ -1,4 +1,5 @@
-import React, { createContext, useContext } from 'react';
+import type React from 'react';
+import { createContext, useContext } from 'react';
 import type { IHintStorePort } from '@/core/ports/HintStorePort';
 import { useExpoFileHintStore } from '@/adapters/expo-file-system/ExpoFileHintStoreAdapter';
 

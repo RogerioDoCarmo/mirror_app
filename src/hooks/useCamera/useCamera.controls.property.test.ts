@@ -10,10 +10,33 @@ jest.mock('@/adapters/expo-camera/ExpoCameraPermissionAdapter', () => ({
   useExpoCameraPermission: jest.fn(),
 }));
 
+/** Names of the marker files on the fake device. */
+const mockFiles = new Set<string>();
+
+jest.mock('expo-file-system', () => ({
+  Paths: { document: 'DOC_DIR' },
+  File: jest.fn().mockImplementation((_dir: string, name: string) => ({
+    get exists() {
+      return mockFiles.has(name);
+    },
+    create: () => mockFiles.add(name),
+    delete: () => mockFiles.delete(name),
+  })),
+}));
+
 const mockUseExpoCameraPermission = jest.mocked(useExpoCameraPermission);
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
   React.createElement(ViewStoreProvider, null, React.createElement(CameraProvider, null, children));
+
+/**
+ * Mounts the hook as on a fresh install: every generated case starts without
+ * the choices the previous one saved.
+ */
+const setup = () => {
+  mockFiles.clear();
+  return renderHook(() => useCamera(), { wrapper });
+};
 
 describe('useCamera — facing and mirror property tests', () => {
   beforeEach(() => {
@@ -27,7 +50,7 @@ describe('useCamera — facing and mirror property tests', () => {
   it('is back-facing after an odd number of switches and front-facing after an even number', () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 12 }), (switches) => {
-        const { result, unmount } = renderHook(() => useCamera(), { wrapper });
+        const { result, unmount } = setup();
 
         for (let i = 0; i < switches; i++) {
           act(() => {
@@ -48,7 +71,7 @@ describe('useCamera — facing and mirror property tests', () => {
         fc.integer({ min: 0, max: 6 }),
         fc.integer({ min: 0, max: 6 }),
         (switches, mirrorToggles) => {
-          const { result, unmount } = renderHook(() => useCamera(), { wrapper });
+          const { result, unmount } = setup();
 
           for (let i = 0; i < switches; i++) {
             act(() => {
@@ -74,7 +97,7 @@ describe('useCamera — facing and mirror property tests', () => {
   it('leaves each camera flipped exactly when it was toggled an odd number of times', () => {
     fc.assert(
       fc.property(fc.array(fc.constantFrom('switch', 'mirror'), { maxLength: 12 }), (actions) => {
-        const { result, unmount } = renderHook(() => useCamera(), { wrapper });
+        const { result, unmount } = setup();
         const toggles = { front: 0, back: 0 };
 
         for (const action of actions) {

@@ -85,13 +85,32 @@ with the identical permission surface.
 
 **Hermes** is React Native's JavaScript engine. At build time the JS bundle is
 ahead-of-time compiled to Hermes bytecode by a compiler binary called
-`hermesc`, which react-native ships prebuilt for the three developer
-platforms: `linux64-bin/`, `osx-bin/`, `win64-bin/`. Only the binary matching
+`hermesc`, which the `hermes-compiler` package ships prebuilt for the three
+developer platforms: `linux64-bin/`, `osx-bin/`, `win64-bin/`. Only the binary matching
 the build machine's OS is ever executed. F-Droid builds on Linux: the scanner
 deletes `win64-bin`/`osx-bin` via `scandelete`, while `linux64-bin` is
 protected by `scanignore` because the build genuinely needs it. It is a
 **build tool** — it never ships inside the APK — which is why it is
 acceptable under `scanignore` while prebuilt app code (the AARs) is not.
+
+## Recipe changes needed for Expo SDK 57
+
+F-Droid writes each new version's build entry by copying the previous one. The
+entries up to 1.7.x were written for Expo SDK 54, so the first release on SDK 57
+needs a merge request to `fdroiddata` that changes these lines:
+
+- `scanignore`: `node_modules/react-native/sdks/hermesc/linux64-bin` becomes
+  `node_modules/hermes-compiler/hermesc/linux64-bin`.
+- `scanignore`: remove
+  `node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle`,
+  which no longer exists.
+- `prebuild`: the `sed` on `node_modules/react-native-worklets/android/build.gradle`
+  must point at `build.gradle.kts`, and match `JavaVersion.VERSION_17` and
+  `jvmTarget` there.
+
+Also check the Node version. React Native 0.86 asks for 20.19.4 or newer, and
+Debian trixie ships 20.19.2. pnpm only warns about this, but it has not been
+tried on the F-Droid build server, and neither has F-Droid's scanner.
 
 ## Release flow, end to end
 

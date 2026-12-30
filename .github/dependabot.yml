@@ -15,14 +15,14 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 5
-    # Expo SDK 54 curates the versions of its own packages AND the React /
+    # Expo SDK 57 curates the versions of its own packages AND the React /
     # React Native native-module ecosystem (its "bundled native modules") plus
     # the SDK-coupled test preset. Those must be upgraded together via
     # `expo install` when bumping the SDK — never piecemeal by Dependabot.
     # Bumping them individually breaks the build: e.g. expo-localization@56,
     # react-native-safe-area-context@5.8, react-native-gesture-handler@3,
     # @react-native-community/datetimepicker@9, and jest-expo@56 are all
-    # incompatible with SDK 54. Verify with `npx expo install --check`.
+    # incompatible with an older SDK. Verify with `npx expo install --check`.
     ignore:
       - dependency-name: 'expo'
       - dependency-name: 'expo-*'
@@ -34,7 +34,7 @@ updates:
       # pattern above, so they need their own entry.
       - dependency-name: '@react-native-community/*'
       - dependency-name: 'react-test-renderer'
-      # jest-expo is version-locked to the SDK (jest-expo@54 = SDK 54); @types/*
+      # jest-expo is version-locked to the SDK (jest-expo@57 = SDK 57); @types/*
       # for SDK-managed libs must track the SDK's jest/react versions.
       - dependency-name: 'jest-expo'
       - dependency-name: '@types/react'
@@ -45,10 +45,8 @@ updates:
       # eslint-plugin-react supports ESLint 10, then upgrade deliberately.
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
-      # Pin TypeScript to the 5.x line Expo SDK 54 expects (~5.9). The 6.0 major
-      # conflicts with the SDK's bundled type definitions and toolchain; block
-      # only the major so 5.x updates still flow. Bump deliberately on an SDK
-      # upgrade.
+      # Pin TypeScript to the 6.x line Expo SDK 57 expects (~6.0). Block only the
+      # major so 6.x updates still flow. Bump deliberately on an SDK upgrade.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
       # Pin @testing-library/react-native to v13. v14 changed renderHook's result

@@ -1,4 +1,5 @@
-import React, { createContext, useContext } from 'react';
+import type React from 'react';
+import { createContext, useContext } from 'react';
 import type { IViewStorePort } from '@/core/ports/ViewStorePort';
 import { useExpoFileViewStore } from '@/adapters/expo-file-system/ExpoFileViewStoreAdapter';
 
