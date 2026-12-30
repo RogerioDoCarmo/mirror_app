@@ -7,6 +7,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "ios:release": "bash scripts/ios-release.sh",
+    "ios:device": "bash scripts/ios-device.sh",
     "web": "expo start --web",
     "run:android": "expo run:android --device",
     "run:ios": "expo run:ios --device",
