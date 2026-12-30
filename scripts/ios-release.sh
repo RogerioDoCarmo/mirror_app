@@ -17,9 +17,13 @@ fail() {
 main() {
   cd "$(dirname "$0")/.."
 
-  # App Store Connect refuses a build number it already has for a version.
-  # Minutes since 2026-01-01 UTC only go up and need no stored counter.
-  local build="${1:-$((($(date -u +%s) - 1767225600) / 60))}"
+  # App Store Connect refuses a build number it already has for a version, so each
+  # run takes the one after the last. The last one is kept in a file git ignores.
+  # 54 was the last number sent before the count was kept.
+  local counter=.ios-build-number last=54
+  if [[ -f $counter ]]; then last=$(<"$counter"); fi
+  [[ $last =~ ^[0-9]+$ ]] || fail "$counter must hold digits, got: $last"
+  local build="${1:-$((10#$last + 1))}"
   [[ $build =~ ^[0-9]+$ ]] || fail "The build number must be digits, got: $build"
 
   # The Mac's default Xcode is an older one and stays the default: this chooses
@@ -58,6 +62,7 @@ main() {
   # prebuild resets the build number, so it is set afterwards.
   local plist=ios/Miroji/Info.plist
   /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" "$plist"
+  echo "$build" >"$counter"
   echo "Version $(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$plist"), build $build"
 
   open -a "$xcode" ios/Miroji.xcworkspace
