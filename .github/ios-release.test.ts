@@ -25,6 +25,20 @@ describe('the iOS release script', () => {
     expect(setBuild).toBeGreaterThan(prebuild);
   });
 
+  it('counts up from 54 and records the number only once it is set', () => {
+    expect(COMMANDS).toContain('local counter=.ios-build-number last=54');
+    expect(COMMANDS).toContain('local build="${1:-$((10#$last + 1))}"');
+    expect(COMMANDS.indexOf('echo "$build" >"$counter"')).toBeGreaterThan(
+      COMMANDS.indexOf('Set :CFBundleVersion'),
+    );
+  });
+
+  it('keeps its counter out of git, or the next run would stop on local changes', () => {
+    const ignored = fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8');
+
+    expect(ignored.split(/\r?\n/u)).toContain('.ios-build-number');
+  });
+
   it('builds what is released, from main, without rewriting history', () => {
     expect(COMMANDS).toContain('git checkout main');
     expect(COMMANDS).toContain('git pull --ff-only');
