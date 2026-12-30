@@ -96,21 +96,32 @@ acceptable under `scanignore` while prebuilt app code (the AARs) is not.
 ## Recipe changes needed for Expo SDK 57
 
 F-Droid writes each new version's build entry by copying the previous one. The
-entries up to 1.7.x were written for Expo SDK 54, so the first release on SDK 57
-needs a merge request to `fdroiddata` that changes these lines:
+entries up to 1.7.x were written for Expo SDK 54, so the entry for the first
+release on SDK 57 has to be corrected with a merge request to `fdroiddata`. An
+entry names a commit in the build mirror, which exists only after the release tag,
+so the merge request comes after the tag. Until it is merged, users stay on the
+previous version.
 
 - `scanignore`: `node_modules/react-native/sdks/hermesc/linux64-bin` becomes
   `node_modules/hermes-compiler/hermesc/linux64-bin`.
 - `scanignore`: remove
   `node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle`,
   which no longer exists.
-- `prebuild`: the `sed` on `node_modules/react-native-worklets/android/build.gradle`
-  must point at `build.gradle.kts`, and match `JavaVersion.VERSION_17` and
-  `jvmTarget` there.
+- `prebuild`: replace the `sed` on `datetimepicker` and `react-native-worklets`
+  with these two. Worklets moved to `build.gradle.kts`, and
+  `react-native-reanimated` now asks for Java 17 as well.
 
-Also check the Node version. React Native 0.86 asks for 20.19.4 or newer, and
-Debian trixie ships 20.19.2. pnpm only warns about this, but it has not been
-tried on the F-Droid build server, and neither has F-Droid's scanner.
+```yaml
+- sed -i '/jvmTarget/s/17/21/' node_modules/@react-native-community/datetimepicker/android/build.gradle
+- sed -i '/jvmTarget\|JavaVersion/s/17/21/' node_modules/react-native-worklets/android/build.gradle.kts
+  node_modules/react-native-reanimated/android/build.gradle.kts
+```
+
+The corrected steps were built on 30 December 2026 with JDK 21 alone, with the
+prebuilt Expo repositories moved aside. That was on Windows, so two things have
+not been tried: F-Droid's file scanner, and its Node version. React Native 0.86
+asks for Node 20.19.4 or newer, and Debian trixie ships 20.19.2, which pnpm only
+warns about.
 
 ## Release flow, end to end
 
