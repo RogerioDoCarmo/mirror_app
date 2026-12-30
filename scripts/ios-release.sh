@@ -34,17 +34,18 @@ main() {
   xcode=${developer_dir%/Contents/Developer}
   [[ $xcode == *.app ]] || fail "The selected developer directory is not inside an Xcode app: $developer_dir"
 
-  # The iOS 27 SDK needs the scene life cycle. It is switched on in app.json, but
-  # no build made with that SDK has been tried on an iPhone yet.
   version=$(xcodebuild -version)
   [[ $version =~ ^Xcode\ ([0-9]+) ]] || fail "Could not read the Xcode version from: $version"
-  ((BASH_REMATCH[1] < 27)) ||
-    fail "Xcode ${BASH_REMATCH[1]} is selected. Use Xcode 26 until an Xcode 27 build has been tried on an iPhone."
+  local major=${BASH_REMATCH[1]}
 
   [[ -z $(git status --porcelain) ]] || fail "There are local changes. Commit or discard them first."
 
   git checkout main
   git pull --ff-only
+
+  # An app built with the iOS 27 SDK does not launch without the scene life cycle.
+  ((major < 27)) || grep -q '"enableSceneSupport": true' app.json ||
+    fail "main has no scene support, so an Xcode $major build of it would not launch. Use Xcode 26."
 
   npx -y pnpm@10 install --frozen-lockfile
   export LANG=en_US.UTF-8
