@@ -65,3 +65,6 @@ chromatic.log
 
 # Local editor config (e.g. SonarLint connected mode)
 .vscode/
+
+# Last App Store build number, kept by scripts/ios-release.sh
+.ios-build-number
