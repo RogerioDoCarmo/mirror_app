@@ -30,9 +30,15 @@ describe('the iOS release script', () => {
     expect(COMMANDS).toContain('git pull --ff-only');
   });
 
-  it('opens the workspace in the selected Xcode, not whichever macOS picks', () => {
-    expect(COMMANDS).toContain('developer_dir=$(xcode-select -p)');
-    expect(COMMANDS).toContain('xcode=${developer_dir%/Contents/Developer}');
+  it('uses Xcode 27.3 unless DEVELOPER_DIR names another, leaving the default alone', () => {
+    expect(COMMANDS).toContain(
+      'export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-27.3.app/Contents/Developer}"',
+    );
+    expect(COMMANDS).not.toContain('xcode-select');
+  });
+
+  it('opens the workspace in that Xcode, not whichever macOS picks', () => {
+    expect(COMMANDS).toContain('local xcode=${DEVELOPER_DIR%/Contents/Developer}');
     expect(COMMANDS).toContain('open -a "$xcode" ios/Miroji.xcworkspace');
     expect(COMMANDS).not.toMatch(/\bopen ios\//u);
   });

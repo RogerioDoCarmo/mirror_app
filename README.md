@@ -313,7 +313,7 @@ pnpm android   # Android emulator
 | `pnpm ios:release`   | Prepare a release for the App Store and open Xcode (macOS)  |
 | `pnpm ios:device`    | Build with Xcode 27 and install on a cabled iPhone (macOS)  |
 
-To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens the selected Xcode (`xcode-select -p`), ready for **Product › Archive**. With Xcode 27 or later it stops if `main` does not have scene support switched on, because that build would not launch.
+To send a release to the App Store from a Mac, run `pnpm ios:release`. It updates `main`, prepares the iOS project, sets the build number and opens Xcode, ready for **Product › Archive**. It uses `/Applications/Xcode-27.3.app` without changing the Mac's default Xcode. Set `DEVELOPER_DIR` to use another. With Xcode 27 or later it stops if `main` does not have scene support switched on, because that build would not launch.
 
 To try a branch on an iPhone with Xcode 27, connect it by cable and run `bash scripts/ios-device.sh <branch>`. It builds a release with `/Applications/Xcode-27.3.app` (or `DEVELOPER_DIR`) without changing the Mac's default Xcode, and installs it on the phone.
 
