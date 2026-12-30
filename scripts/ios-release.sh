@@ -22,17 +22,21 @@ main() {
   local build="${1:-$((($(date -u +%s) - 1767225600) / 60))}"
   [[ $build =~ ^[0-9]+$ ]] || fail "The build number must be digits, got: $build"
 
+  # The Mac's default Xcode is an older one and stays the default: this chooses
+  # another for the commands below only.
+  export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-27.3.app/Contents/Developer}"
+  [[ -d $DEVELOPER_DIR ]] || fail "No Xcode at $DEVELOPER_DIR. Set DEVELOPER_DIR to the one to use."
+
   local tool
   for tool in git node npx pod xcodebuild; do
     command -v "$tool" >/dev/null || fail "$tool is not installed."
   done
 
   # A plain `open` lets macOS choose among the installed copies of Xcode, so the
-  # selected one is named. It is also the one the command line tools use.
-  local developer_dir xcode version
-  developer_dir=$(xcode-select -p)
-  xcode=${developer_dir%/Contents/Developer}
-  [[ $xcode == *.app ]] || fail "The selected developer directory is not inside an Xcode app: $developer_dir"
+  # same one the command line tools use is named.
+  local xcode=${DEVELOPER_DIR%/Contents/Developer}
+  [[ $xcode == *.app ]] || fail "DEVELOPER_DIR is not inside an Xcode app: $DEVELOPER_DIR"
+  local version
 
   version=$(xcodebuild -version)
   [[ $version =~ ^Xcode\ ([0-9]+) ]] || fail "Could not read the Xcode version from: $version"
