@@ -42,7 +42,7 @@ reference stably from the recipe's `scanignore`/`scandelete` lists (this
 exactly failed in CI: every `scanignore` entry reported "Unused/Non-exist").
 `node-linker=hoisted` makes pnpm produce a flat, symlink-free `node_modules`
 (npm-style), so plain paths like
-`node_modules/react-native/sdks/hermesc/linux64-bin` are real and match.
+`node_modules/hermes-compiler/hermesc/linux64-bin` are real and match.
 
 An earlier iteration vendored the full `node_modules` into the mirror
 ("vendoring" = committing third-party dependencies instead of downloading
@@ -107,6 +107,9 @@ previous version.
 - `scanignore`: remove
   `node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle`,
   which no longer exists.
+- `scanignore`: add `node_modules/react-native-svg/android/build.gradle`. The
+  module is compiled into the app, and the scanner flags its local Maven
+  repository. Without this line `scandelete` removes the file.
 - `prebuild`: replace the `sed` on `datetimepicker` and `react-native-worklets`
   with these two. Worklets moved to `build.gradle.kts`, and
   `react-native-reanimated` now asks for Java 17 as well.
@@ -117,11 +120,27 @@ previous version.
   node_modules/react-native-reanimated/android/build.gradle.kts
 ```
 
-The corrected steps were built on 30 December 2026 with JDK 21 alone, with the
-prebuilt Expo repositories moved aside. That was on Windows, so two things have
-not been tried: F-Droid's file scanner, and its Node version. React Native 0.86
-asks for Node 20.19.4 or newer, and Debian trixie ships 20.19.2, which pnpm only
-warns about.
+F-Droid's `checkupdates` bot opens its own merge request, titled
+`Update Miroji to <versionCode>`, with a copy of the previous entry. For 1.8.0
+that copy does not build.
+
+### Checked on 31 December 2026
+
+The entry for 1.8.0 was checked with `fdroidserver` 2.4.6, JDK 21 and Node
+20.19.2. The source scan with the lists above reported no errors, the tree the
+scanner left built, and `fdroid scanner` found nothing in the unsigned APK,
+whose only Android permission is `CAMERA`. React Native 0.86 declares Node
+20.19.4 or newer, and Debian trixie ships 20.19.2, which was enough to build.
+
+This was on Windows, so a Linux build is still proven only by F-Droid's own
+pipeline. Checking an entry on Windows needs three adjustments:
+
+- Pass `-Pandroid.cmakeVersion=3.31.6` to Gradle, and clone into a short folder,
+  because of the path length limit.
+- The scanner deletes the Gradle wrapper, as F-Droid brings its own Gradle.
+  Restore it with `git checkout`.
+- The scanner deletes the Windows `hermesc.exe` and keeps the Linux compiler.
+  Put the Windows one back after the scan.
 
 ## Release flow, end to end
 
@@ -145,8 +164,8 @@ warns about.
   or branch name). Re-mirroring a tag rewrites the mirror's history for that
   snapshot, so the hash in the recipe must be updated afterwards.
 - Node comes from Debian (`apt-get install -y nodejs`) — the buildserver is
-  Debian trixie, whose Node satisfies Expo's requirement (maintainer
-  requirement — no downloaded tarballs).
+  Debian trixie, whose Node builds the app (maintainer requirement — no
+  downloaded tarballs).
 - The F-Droid APK is a **different binary** from the Play Store one: F-Droid's
   signature, from-source native modules, tag-derived versionCode. Users cannot
   cross-update between the two installs.
